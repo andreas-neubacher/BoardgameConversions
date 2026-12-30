@@ -1,9 +1,8 @@
 # Repository instructions
 
 - When the user tells you to remember something, add it to this file.
-- Save early and often: after each small, coherent step, update the current
-  state and remaining todos in `plans/`, commit the step, and push it to
-  `main` so a later session can recover if the Codespace stops.
+- After each small, coherent step, update the current state and remaining
+  todos in `plans/` so a later session can recover if the Codespace stops.
 - After each change, host the standalone HTML on a local port in the Codespace.
 - Helper files, such as OCR text from the rulebook, may be added in appropriate
   repository subdirectories so they are available in future sessions.

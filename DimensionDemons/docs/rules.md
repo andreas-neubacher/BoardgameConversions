@@ -1,6 +1,6 @@
 # Dimension Demons — Rules
 
-Complete rules from the supplied rulebook photos (pages 3–11, sections 1.0–17.3), kept in the booklet's section numbering. Every rule, number, and example is included; wording is restated rather than copied. Illustrations are described in text. The photos did not include the charts (unit chart, Combat Results table, Landing table, scatter direction chart); those are in [tables.md](tables.md).
+Rules from the [supplied rulebook photos](../rules/README.md), restated using the original section numbers (1.0–17.4). Illustrations are described in text. See [tables.md](tables.md) for the photographed terrain, unit, combat, and projection charts.
 
 ## 1.0 Introduction
 
@@ -74,7 +74,7 @@ There is a basic scenario and two optional scenarios, each a different version o
 
 ## 6.0 Game-Turn Sequence
 
-Each turn has the following phases, played in order.
+The Demons act first each round, followed by the Humans. Each side uses the same phase order: projection, movement, enemy defensive fire, offensive fire, disruption recovery, then pop-back.
 
 ### 6.1 Demon player turn
 
@@ -215,6 +215,8 @@ These may be used with any of the three scenarios, but they affect play balance.
 **17.3 Nuclear weapons.** Each Human Thumper may make one nuclear attack per game. The target hex receives a slag counter, and all units in or adjacent to it are destroyed and removed from play. No die roll is needed. Players must record which Thumpers have used their nuclear weapon.
 
 Humans may project nuclear weapons into the Demon dimension with a Transport. A Thumper in the same hex as a Transport projects a nuclear weapon exactly like a unit being transported: pick a landing hex in the other dimension and roll on the Landing table.
+
+**17.4 Demon disorientation.** During the Movement phase of the turn in which a Demon Warrior projects into Ishom, it can move at most one hex. The limit counts hexes, not movement points. Movement returns to normal on later turns.
 
 ## Digital interpretations
 

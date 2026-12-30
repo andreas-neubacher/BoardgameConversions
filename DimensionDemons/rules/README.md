@@ -1,6 +1,6 @@
 # Original rulebook and map photos
 
-Photos of the printed *Dimension Demons* (© 1980 Metagaming) map and rulebook, used as the source for [`docs/rules.md`](../docs/rules.md) and the game map.
+Photos of the printed *Dimension Demons* (© 1980 Metagaming) map and rulebook, used as the source for [`docs/rules.md`](../docs/rules.md), [`docs/tables.md`](../docs/tables.md), and the game map.
 
 | File | Contents |
 | --- | --- |
@@ -15,5 +15,5 @@ Photos of the printed *Dimension Demons* (© 1980 Metagaming) map and rulebook, 
 | [page-09.jpg](page-09.jpg) | 10.3–10.7, 11.0 Advance, 12.0 Results, 13.0 Pop-back |
 | [page-10.jpg](page-10.jpg) | 13.0 example, 14.0 Transports, 15.0–15.3 Breeders |
 | [page-11.jpg](page-11.jpg) | 15.4–15.5, 16.0 Slag, 17.0 Optional rules |
-
-The chart pages (unit chart, Combat Results, Landing table, scatter directions) were not photographed.
+| [landing-and-turn-sequence.jpg](landing-and-turn-sequence.jpg) | 17.4 Demon disorientation, turn sequence, landing and scatter charts |
+| [terrain-combat-units.jpg](terrain-combat-units.jpg) | Terrain effects, combat results, unit stats and point costs |

@@ -91,6 +91,7 @@
       <label><input id="cities" type="checkbox"> City destruction</label>
       <label><input id="reinforcements" type="checkbox"> Human reinforcements</label>
       <label><input id="nuclear" type="checkbox"> Thumper nuclear attacks (game rule)</label>
+      <label><input id="disorientation" type="checkbox"> Demon disorientation (one hex of movement on arrival in Ishom)</label>
     </fieldset>
     <div class="row"><button type="submit" class="primary">Start game</button><button id="cancel" type="button">Resume game</button></div>
   </form>
@@ -174,7 +175,7 @@ const DD = (() => {
   const terrain = (s,world,id) => s.slag[world].has(id) ? 'slag' : world==='D' ?
     volcanoes.has(id) ? 'volcano' : 'clear' : cities.has(id) ? 'city' : swamps.has(id) ? 'swamp' : 'clear';
   const landing = [[0,0,1],[0,1,2],[1,2,3],[2,3,4],[3,4,5],[4,5,6]];
-  const combat = ['N D X X X X','N D D X X X','N N D D X X','N N N D D X','N N N N D D','N N N N D D'].map(row=>row.split(' '));
+  const combat = ['D D X X X X','N D D X X X','N N D D X X','N N N D D X','N N N N D D','N N N N D D'].map(row=>row.split(' '));
   const oddsLabels = ['1:3 or worse','1:2','1:1','2:1','3:1','4:1 or better'];
   const odds = (attack,defense) => {
     const ratio = attack/defense;
@@ -309,6 +310,7 @@ const DD = (() => {
     if(s.phase!==1 || !ready(s,u) || !stat(u).move || (breeder&&!carryable(s,u).includes(breeder)))return result;
     const party=breeder?[u,breeder]:[u], best=new Map([[u.hex,{cost:0,path:[]}]]);
     const limit=breeder?Infinity:stat(u).move-(u.entrySpent||0);
+    const oneHex=Boolean(breeder) || (s.options.disorientation && u.type==='W' && u.world==='H' && u.arrived===s.turn);
     const todo=[hexes.get(u.hex)];
     while(todo.length){
       todo.sort((a,b)=>best.get(b.id).cost-best.get(a.id).cost);
@@ -323,7 +325,7 @@ const DD = (() => {
         const step={cost,path:[...entry.path,v.id],hazard:t==='volcano'};
         best.set(v.id,step);
         if(stackAllowed(party,occupants))result.set(v.id,step);
-        if(!breeder&&!step.hazard)todo.push(v);
+        if(!oneHex&&!step.hazard)todo.push(v);
       }
     }
     return result;
@@ -1069,7 +1071,7 @@ const Commander = (() => {
   $('scenario').onchange();
   $('start').onsubmit=event=>{
     event.preventDefault();settings.close();
-    start($('scenario').value,$('mode').value,Object.fromEntries(['cities','reinforcements','nuclear'].map(id=>[id,$(id).checked])),$('setup').value==='quick');
+    start($('scenario').value,$('mode').value,Object.fromEntries(['cities','reinforcements','nuclear','disorientation'].map(id=>[id,$(id).checked])),$('setup').value==='quick');
   };
   $('new').onclick=()=>{clearTimeout(timer);$('cancel').hidden=!game;settings.showModal();};
   $('cancel').onclick=()=>settings.close();

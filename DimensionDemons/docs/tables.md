@@ -1,8 +1,19 @@
 # Dimension Demons — Tables
 
-The supplied photos covered rules pages 3–11 but not the chart pages. Combat strength, range, and movement below match the counters printed in rules 3.1–3.2. Point costs, counter-mix limits, the Combat Results table, the Landing table, and the scatter direction chart come from an [indexed reference sheet](https://obj.vassalengine.org/images/4/42/DimensionDemonRules.pdf), not the photos. Cells that the index does not show legibly are reconstructed and marked in the notes. Photograph the chart pages to confirm or correct them.
+The charts below are based on the photos of the [terrain, combat, and unit charts](../rules/terrain-combat-units.jpg) and the [landing and scatter charts](../rules/landing-and-turn-sequence.jpg). Counter quantities are not listed on those pages; they come from the [indexed reference sheet](https://obj.vassalengine.org/images/4/42/DimensionDemonRules.pdf).
 
 See [rules.md](rules.md) for how each table is used.
+
+## Terrain effects
+
+| Hex | Movement cost | Defense |
+| --- | --- | --- |
+| Clear | 1 | Unchanged |
+| Volcano | Prohibited by the chart; entering destroys the unit under §8.4 | Not applicable |
+| Road | ½ when entering from another road hex; otherwise the usual terrain cost | Unchanged |
+| Swamp | 2 | Double for Human Infantry only |
+| City | 1 | Double for Human Infantry only |
+| Slag | Prohibited | Not applicable |
 
 ## Unit data
 
@@ -21,14 +32,14 @@ The counter mix includes 15 additional Ishom-born Warriors and eight slag marker
 
 | d6 | 1:3 or worse | 1:2 | 1:1 | 2:1 | 3:1 | 4:1 or better |
 | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | N | D | X | X | X | X |
+| 1 | D | D | X | X | X | X |
 | 2 | N | D | D | X | X | X |
 | 3 | N | N | D | D | X | X |
 | 4 | N | N | N | D | D | X |
 | 5 | N | N | N | N | D | D |
 | 6 | N | N | N | N | D | D |
 
-**N**: no effect. **D**: disruption, or elimination if already disrupted. **X**: elimination. The first row is reconstructed where the indexed text drops cells.
+**N**: no effect. **D**: disruption, or elimination if already disrupted. **X**: elimination.
 
 ## Projection landing
 
@@ -41,4 +52,4 @@ The counter mix includes 15 additional Ishom-born Warriors and eight slag marker
 | 5 | 3 | 4 | 5 |
 | 6 | 4 | 5 | 6 |
 
-A number means scatter that many hexes. Roll again for direction: **1** north toward the dimension band, **2** northeast, **3** southeast, **4** south, **5** southwest, **6** northwest. The board panels rotate this compass; the game applies the directions in map coordinates. Missing cells in rolls 1–3 are reconstructed from the indexed table's progression.
+A number means scatter that many hexes. Roll again for direction: **1** north toward the dimension band, **2** northeast, **3** southeast, **4** south, **5** southwest, **6** northwest. The board panels rotate this compass; the game applies the directions in map coordinates.

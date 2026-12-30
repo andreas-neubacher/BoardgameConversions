@@ -69,6 +69,32 @@ test('road movement, swamp cost, and blocked exits respect allowance and occupan
   assert.equal(DD.moves(s, i).size, 0);
 });
 
+test('Demon disorientation limits newly projected Warriors to one hex, not one movement point', () => {
+  for (const disorientation of [true, false]) {
+    const s = battle('counter', { disorientation });
+    const w = DD.add(s, 'W', 'D', 'D', '1205');
+    const b = DD.add(s, 'B', 'D', 'D', '1205');
+    DD.add(s, 'P', 'D', 'D', '1205');
+    DD.add(s, 'P', 'D', 'H', '1303');
+    const born = DD.add(s, 'W', 'D', 'H', '1204', { born: true });
+    DD.add(s, 'I', 'H', 'H', '0415');
+
+    DD.project(s, b, 'H', '1205');
+    assert.equal(w.world, 'H');
+    DD.endPhase(s);
+    const moves = DD.moves(s, w);
+    assert.equal(moves.get('1206').cost, 0.5);
+    assert.equal(moves.get('1306').cost, 2);
+    assert.equal(moves.get('1207')?.cost, disorientation ? undefined : 1);
+    assert.ok(DD.moves(s, born).has('1202'));
+    if (disorientation) assert.throws(() => DD.move(s, w, '1207'), /not a legal destination/);
+
+    for (let i = 0; i < 8; i++) DD.endPhase(s);
+    assert.equal(s.turn, 2);
+    assert.equal(DD.moves(s, w).get('1207').cost, 1);
+  }
+});
+
 test('combined fire rounds down, uses city defense, and a second disruption eliminates', () => {
   const s = battle('counter', {}, 2);
   const i = DD.add(s, 'I', 'H', 'H', '0806');

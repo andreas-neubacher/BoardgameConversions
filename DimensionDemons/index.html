@@ -481,6 +481,18 @@ const DD = (() => {
     }
     s.side=other(s.side);beginPhase(s,0);
   }
+  const canAttack = (s,u) => canNuke(s,u)||demolishable(s,u)||transportActions(s,u).length>0||
+    live(s,other(u.side)).some(v=>canFire(s,u,v));
+  function skipEmptyPhases(s){
+    let skipped=false;
+    while(s.stage==='play'&&!s.winner&&!s.advance&&!s.build&&s.phase!==1){
+      const eligible=live(s,actor(s)).some(u=>s.phase===0?projectionParty(s,u).length>0:canAttack(s,u));
+      if(eligible)break;
+      endPhase(s);
+      skipped=true;
+    }
+    return skipped;
+  }
   function win(s,side,reason){
     s.winner=side;s.advance=null;s.build=null;
     say(s,`${side==='draw'?'Draw':`${name[side]} win`}: ${reason}`);
@@ -497,7 +509,7 @@ const DD = (() => {
   return {other,name,units,scenarios,hexes,tiles,roadLinks,terrain,distance,dist,cityGroups,landing,combat,odds,oddsLabels,phases,
     actor,firePhase,live,at,stat,spend,types,say,create,add,canBuy,cap,validRoster,finishBuy,placeable,deploy,finishDeploy,
     ready,projectionParty,scatter,project,moves,move,carryable,covered,build,canFire,defense,fire,advance,
-    transportActions,takeTransport,canNuke,nuke,demolishable,demolish,recruit,recruitable,reserve,endPhase,win};
+    transportActions,takeTransport,canNuke,nuke,demolishable,demolish,recruit,recruitable,reserve,canAttack,endPhase,skipEmptyPhases,win};
 })();
 </script>
 <script id="computer">
@@ -749,6 +761,7 @@ const Commander = (() => {
   };
   function sync(previous) {
     reset();
+    DD.skipEmptyPhases(game);
     if(game.mode==='hotseat'&&!game.winner&&previous!==actor(game)){
       $('handoff-title').textContent=`${name[actor(game)]}: ${game.stage==='buy'?'select forces':game.stage==='deploy'?'deploy forces':DD.phases[game.phase]}`;
       if(!handoff.open)handoff.showModal();
@@ -974,7 +987,9 @@ const Commander = (() => {
     for(const u of [...unplaced,...force.filter(u=>u.hex)])controls.append(unitRow(u,()=>pick(u),u===selected));
   }
   function applyAction(fn){
+    const previous=actor(game);
     fn();
+    if(DD.skipEmptyPhases(game)){sync(previous);return;}
     if(selected&&!game.units.includes(selected))selected=null;
     for(const u of attackers)if(!DD.ready(game,u)||!game.units.includes(u))attackers.delete(u);
     target=null;special=null;render();
@@ -1028,13 +1043,13 @@ const Commander = (() => {
     if(game.advance){
       controls.append(tag('h3',`Advance into city ${game.advance.hex}?`));
       for(const u of game.advance.units)controls.append(act(`Advance ${label(u)}`,()=>applyAction(()=>DD.advance(game,u))));
-      controls.append(act('Skip advance',()=>{game.advance=null;render();}));
+      controls.append(act('Skip advance',()=>applyAction(()=>{game.advance=null;})));
       return;
     }
     if(game.build){
       controls.append(tag('h3','Build a Transport?'));
       for(const id of game.build.sites)controls.append(act(`Build at ${id}`,()=>applyAction(()=>DD.build(game,id))));
-      controls.append(act('Skip construction',()=>{game.build=null;render();}));
+      controls.append(act('Skip construction',()=>applyAction(()=>{game.build=null;})));
       return;
     }
     if(game.phase===1&&game.side==='H'&&game.reinforce){
@@ -1053,7 +1068,7 @@ const Commander = (() => {
     if(!selected&&!enlist)line(['Select a unit stacked with a friendly Transport.', 'Select a unit to see where it can move.',
       'Select firing units, then choose a highlighted target.', 'Select firing units, then choose a highlighted target.'][game.phase]);
     const eligible=readyUnits().filter(u=>game.phase===0?DD.projectionParty(game,u).length:game.phase===1?stat(u).move:
-      DD.transportActions(game,u).length||DD.canNuke(game,u)||DD.demolishable(game,u)||live(game,other(u.side)).some(v=>DD.canFire(game,u,v)));
+      DD.canAttack(game,u));
     controls.append(tag('h3',`Available units · ${eligible.length}`));
     for(const u of eligible)controls.append(unitRow(u,()=>pick(u),u===selected||attackers.has(u)));
     if(game.scenario==='counter'){

@@ -40,6 +40,7 @@ test('projection distinguishes a paired arrival, city slag, and unsupported pop-
   DD.add(s, 'P', 'D', 'D', '1008');
   DD.add(s, 'P', 'D', 'D', '1302');
   const collision = DD.add(s, 'W', 'D', 'D', '1302');
+  assert.equal(DD.skipEmptyPhases(s), false);
   DD.project(s, b, 'H', '1009');
   assert.equal(w.hex, b.hex);
   assert.equal(b.world, 'H');
@@ -133,6 +134,34 @@ test('reinforcement allowance survives Demon movement and is spent by Human unit
   assert.equal(DD.moves(s, DD.at(s, 'H', '0011')[0]).size, 0);
   DD.endPhase(s);
   assert.equal(s.reinforce, 0);
+});
+
+test('empty projection and fire phases skip without losing recovery or pop-back', () => {
+  const s = battle();
+  const warrior = DD.add(s, 'W', 'D', 'H', '1205', { disrupted: true });
+  DD.add(s, 'I', 'H', 'H', '0415');
+  assert.equal(DD.skipEmptyPhases(s), true);
+  assert.equal(s.phase, 1);
+  DD.endPhase(s);
+  assert.equal(DD.skipEmptyPhases(s), true);
+  assert.equal(s.phase, 1);
+  assert.equal(s.side, 'H');
+  assert.equal(warrior.disrupted, false);
+  assert.equal(warrior.world, 'D');
+});
+
+test('special attacks and pending advances keep otherwise empty fire phases open', () => {
+  const s = battle('counter', { nuclear: true });
+  s.phase = 2;
+  const thumper = DD.add(s, 'T', 'H', 'H', '0415');
+  DD.add(s, 'W', 'D', 'D', '1205');
+  assert.equal(DD.skipEmptyPhases(s), false);
+  thumper.nuke = true;
+  s.advance = { units: [thumper], hex: '0313' };
+  assert.equal(DD.skipEmptyPhases(s), false);
+  s.advance = null;
+  assert.equal(DD.skipEmptyPhases(s), true);
+  assert.equal(s.phase, 1);
 });
 
 test('computer previews the acting units before resolving a combined attack', () => {

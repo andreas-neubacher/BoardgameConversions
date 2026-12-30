@@ -12,6 +12,8 @@ Select **Winning conditions** in the header to see the current scenario's object
 
 For solo play, enable **Slow computer turns** in the New game dialog to see which units will act and what they are about to do. The computer pauses briefly between actions.
 
+Projection and fire phases skip automatically when the acting side has no legal action.
+
 - [Complete rules, sections 1.0–17.4](docs/rules.md)
 - [Terrain, unit, combat, and projection tables](docs/tables.md)
 - [Original map and rulebook photos](rules/README.md)

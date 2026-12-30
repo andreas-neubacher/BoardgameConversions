@@ -18,6 +18,11 @@ layout: predictable movement and undo, pinned ranged weapon selection,
 readable faction stacks and phase status, linked inspector/roster navigation,
 and compact 16:9 desktop fit with phase and engagement progress.
 
+A later [16:9 playtest review](ux-review-16x9.md) lists remaining defects
+and proposals in four batches. None of them is implemented yet. Remaining
+todos, in the suggested order: batch 1 items 1.1, 1.2, 1.5, 1.6; batch 2;
+batch 1 items 1.3, 1.4; batch 3; batch 4.
+
 ## Goal and constraints
 
 Build a faithful, incrementally developed adaptation that runs offline when

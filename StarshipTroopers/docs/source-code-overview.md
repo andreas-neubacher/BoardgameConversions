@@ -158,6 +158,7 @@ Key elements:
 - `docs/rules-*.md`: categorized rule references, including surface ranged combat.
 - [Development plan](../plans/plan.md): implementation milestones.
 - [UX review](../plans/ux-review.md): current-layout recommendations and longer-term redesign proposals, not an inventory of implemented features.
+- [16:9 playtest review](../plans/ux-review-16x9.md): measured defects and unimplemented proposals from a playtest, with the functions to change and a check for each.
 - `rules/scenario-one-notes.md`: source-linked Scenario One working notes.
 
 ## Build and tests

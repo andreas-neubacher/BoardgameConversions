@@ -135,6 +135,26 @@ test('reinforcement allowance survives Demon movement and is spent by Human unit
   assert.equal(s.reinforce, 0);
 });
 
+test('computer previews the acting units before resolving a combined attack', () => {
+  const s = battle();
+  s.phase = 3;
+  const w1 = DD.add(s, 'W', 'D', 'H', '0805');
+  const w2 = DD.add(s, 'W', 'D', 'H', '0807');
+  const defender = DD.add(s, 'I', 'H', 'H', '0806');
+  DD.add(s, 'I', 'H', 'H', '0415');
+  const sequence = Commander.actions(s);
+  const { value: attack } = sequence.next();
+  assert.equal(attack.units.length, 2);
+  assert.ok(attack.units.includes(w1) && attack.units.includes(w2));
+  assert.ok(s.units.includes(defender));
+  assert.equal(s.done.size, 0);
+  attack.run();
+  assert.equal(s.units.includes(defender), false);
+  assert.equal(s.phase, 3);
+  assert.equal(sequence.next().done, true);
+  assert.equal(s.side, 'H');
+});
+
 test('computer takes legal turns in all scenarios and Invasion resolves on schedule', () => {
   for (const scenario of Object.keys(DD.scenarios)) {
     const s = DD.create(scenario, 'H', { nuclear: true }, () => 1);

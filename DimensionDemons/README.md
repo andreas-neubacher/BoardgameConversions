@@ -10,6 +10,8 @@ Choose a scenario, optional rules, and either quick start or custom force select
 
 Select **Winning conditions** in the header to see the current scenario's objective without taking up space in the action panel.
 
+For solo play, enable **Slow computer turns** in the New game dialog to see which units will act and what they are about to do. The computer pauses briefly between actions.
+
 - [Complete rules, sections 1.0–17.4](docs/rules.md)
 - [Terrain, unit, combat, and projection tables](docs/tables.md)
 - [Original map and rulebook photos](rules/README.md)

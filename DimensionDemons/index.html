@@ -31,6 +31,9 @@
   .counter.human{fill:var(--human)} .counter.demon{fill:var(--demon)}
   .counter.disrupted{fill:#a2a1ad;stroke-dasharray:.12 .07}
   .counter.selected{stroke:white;stroke-width:.1}
+  .counter.computer-active{stroke:#fff1a1;stroke-width:.17;animation:computer-blink .45s ease-in-out infinite alternate}
+  @keyframes computer-blink{to{opacity:.35}}
+  @media(prefers-reduced-motion:reduce){.counter.computer-active{animation:none}}
   .token{fill:#111621;font:bold .56px system-ui}
   .hex.move,.hex.deploy{fill:#1e6251;stroke:var(--move);stroke-width:.075}
   .hex.target,.hex.blast{fill:#77334a;stroke:var(--target);stroke-width:.09}
@@ -87,6 +90,7 @@
     <div><label for="setup">Setup</label><select id="setup">
       <option value="quick">Quick start — preset forces and deployment</option><option value="custom">Custom — buy and deploy your forces</option>
     </select></div>
+    <label><input id="slowComputer" type="checkbox"> Slow computer turns (highlight units before they act)</label>
     <fieldset><legend>Optional rules</legend>
       <label><input id="cities" type="checkbox"> City destruction</label>
       <label><input id="reinforcements" type="checkbox"> Human reinforcements</label>
@@ -578,27 +582,33 @@ const Commander = (() => {
     const choice=best(tiles,expectation);
     return {id:choice.id,value:expectation(choice)};
   }
-  function projection(s,side){
+  const action = (units,text,run) => ({ units,text,run });
+  function* projection(s,side){
     const force=live(s,side).sort((a,b)=>(a.type==='B'?-1:0)-(b.type==='B'?-1:0));
     for(const u of force){
-      if(s.winner||!s.units.includes(u)||u.world!==side||!DD.projectionParty(s,u).length)continue;
+      if(s.winner||!s.units.includes(u)||u.world!==side)continue;
+      const party=DD.projectionParty(s,u);
+      if(!party.length)continue;
       if(u.type==='B'&&!live(s,side).some(v=>v.type==='P'&&v.world==='H'))continue;
       const world=other(u.world);
       if(DD.canNuke(s,u)){
         const strike=aim(s,u,world,true);
-        if(strike.value>=12){DD.project(s,u,world,strike.id,true);continue;}
+        if(strike.value>=12){
+          yield action([u],`Aiming projected strike at ${strike.id}`,()=>DD.project(s,u,world,strike.id,true));
+          continue;
+        }
       }
       const target=aim(s,u,world,false);
-      if(target.value>-5)DD.project(s,u,world,target.id);
+      if(target.value>-5)yield action(party,`Aiming projection at ${target.id}`,()=>DD.project(s,u,world,target.id));
     }
   }
   function useBuild(s){
     while(s.build&&!s.winner)DD.build(s,s.build.sites[0]);
   }
-  function movement(s,side){
+  function* movement(s,side){
     if(side==='H' && s.reinforce){
       for(const type of ['T','S','I'])for(const h of tiles){
-        if(DD.recruitable(s,type,h.id))DD.recruit(s,type,h.id);
+        if(DD.recruitable(s,type,h.id))yield action([],`Deploying reinforcements at ${h.id}`,()=>DD.recruit(s,type,h.id));
         if(s.reinforce<DD.units[type].strength)break;
       }
     }
@@ -633,21 +643,27 @@ const Commander = (() => {
       const destinations=[...DD.moves(s,u)].filter(([,v])=>!v.hazard);
       const chosen=best(destinations,([h,v])=>score(h)-v.cost*.015);
       if(chosen&&score(chosen[0])>score(u.hex)){
-        DD.move(s,u,chosen[0]);useBuild(s);
+        yield action([u],`Moving to ${chosen[0]}`,()=>{DD.move(s,u,chosen[0]);useBuild(s);});
       }
     }
   }
-  function combat(s,side){
+  function* combat(s,side){
     const firepower=live(s,side).filter(v=>DD.ready(s,v));
     for(const u of firepower){
       if(s.winner||!s.units.includes(u)||!DD.ready(s,u))continue;
       const transport=DD.transportActions(s,u).find(v=>v.side!==side);
-      if(transport){DD.takeTransport(s,u,transport,true);continue;}
+      if(transport){
+        yield action([u],`Trying to capture the transport at ${transport.hex}`,()=>DD.takeTransport(s,u,transport,true));
+        continue;
+      }
       if(DD.canNuke(s,u)){
         const score=h=>live(s).filter(v=>v.world===u.world&&distance(h,v.hex)<=1).reduce((value,v)=>
           value+(stat(v).price+(v.type==='B'?12:0))*(v.side===side?-1.5:1),0);
         const h=best(tiles.filter(h=>h.id!==u.hex&&distance(u.hex,h.id)<=stat(u).range),h=>score(h.id));
-        if(h&&score(h.id)>=24){DD.nuke(s,u,h.id);continue;}
+        if(h&&score(h.id)>=24){
+          yield action([u],`Aiming a nuclear strike at ${h.id}`,()=>DD.nuke(s,u,h.id));
+          continue;
+        }
       }
       const options=live(s,other(side)).filter(v=>DD.canFire(s,u,v));
       const target=best(options,v=>(v.type==='B'?9:0)+(v.disrupted?4:0)+
@@ -659,26 +675,32 @@ const Commander = (() => {
           if(DD.odds(attackers.reduce((sum,a)=>sum+stat(a).strength,0),DD.defense(s,target))>=5)break;
           attackers.push(v);
         }
-        DD.fire(s,attackers,target);
-        if(s.advance){DD.advance(s,s.advance.units[0]);useBuild(s);}
+        yield action(attackers,`Firing at ${target.hex}`,()=>{
+          DD.fire(s,attackers,target);
+          if(s.advance){DD.advance(s,s.advance.units[0]);useBuild(s);}
+        });
       }else if(DD.demolishable(s,u)){
         const group=cityGroups.find(g=>g.includes(u.hex));
         const threatened=live(s).filter(v=>v.world==='H'&&minimum(v.hex,group)<=1);
-        if(threatened.reduce((score,v)=>score+(v.side===side?-1.5:1)*DD.stat(v).price,0)>8)DD.demolish(s,u);
+        if(threatened.reduce((score,v)=>score+(v.side===side?-1.5:1)*DD.stat(v).price,0)>8)
+          yield action([u],`Destroying the city at ${u.hex}`,()=>DD.demolish(s,u));
       }
     }
+  }
+  function* actions(s){
+    if(s.winner)return;
+    const side=actor(s);
+    if(s.phase===0)yield* projection(s,side);
+    else if(s.phase===1)yield* movement(s,side);
+    else yield* combat(s,side);
+    DD.endPhase(s);
   }
   function step(s){
     if(s.stage==='buy')return buy(s);
     if(s.stage==='deploy')return deploy(s);
-    if(s.winner)return;
-    const side=actor(s);
-    if(s.phase===0)projection(s,side);
-    else if(s.phase===1)movement(s,side);
-    else combat(s,side);
-    DD.endPhase(s);
+    for(const next of actions(s))next.run();
   }
-  return {step,buy,deploy};
+  return {step,actions,buy,deploy};
 })();
 </script>
 <script>
@@ -703,6 +725,7 @@ const Commander = (() => {
   const controls=$('details'), settings=$('settings'), handoff=$('handoff'), victory=$('victory');
   let game=null, selected=null, target=null, examined=null, attackers=new Set();
   let carrying=null, special=null, enlist=null, timer=null, hover=null;
+  let playback=null, preview=null;
   const label = u => `${stat(u).label} ${u.id}`;
   const sideClass = side => side==='H'?'human':'demon';
   const active = () => game && !game.winner && (game.mode==='hotseat'||actor(game)===game.mode);
@@ -739,12 +762,27 @@ const Commander = (() => {
     timer=setTimeout(()=>{
       if(settings.open||victory.open||$('guide').open)return;
       const prev=actor(game);
-      Commander.step(game);
-      sync(prev);
-    },180);
+      if(!game.options.slowComputer||game.stage!=='play'){
+        Commander.step(game);
+        sync(prev);
+        return;
+      }
+      if(preview){
+        preview.run();
+        preview=null;
+      }else{
+        playback??=Commander.actions(game);
+        const next=playback.next();
+        if(next.done){playback=null;sync(prev);return;}
+        preview=next.value;
+      }
+      render();
+      schedule();
+    },preview?900:playback?450:180);
   }
   function start(scenario,mode,options,quick){
     clearTimeout(timer);
+    playback=preview=null;
     game=DD.create(scenario,mode,options);
     $('show-victory').disabled=false;
     if(quick){
@@ -899,7 +937,7 @@ const Commander = (() => {
       cell.pieces.replaceChildren();
       for(const [i,u] of roster.entries()){
         const x=(i-(roster.length-1)/2)*.47;
-        const rect=svg('rect',{class:`counter ${sideClass(u.side)}${u.disrupted?' disrupted':''}${selected===u||attackers.has(u)?' selected':''}`,x:x-.37,y:-.51,width:.74,height:.79,rx:.14});
+        const rect=svg('rect',{class:`counter ${sideClass(u.side)}${u.disrupted?' disrupted':''}${selected===u||attackers.has(u)?' selected':''}${preview?.units.includes(u)?' computer-active':''}`,x:x-.37,y:-.51,width:.74,height:.79,rx:.14});
         const txt=svg('text',{class:'token','text-anchor':'middle',x,y:.08});
         txt.textContent=queenVisible(u)?'Q':u.born?'Wᵇ':u.type;
         cell.pieces.append(rect,txt);
@@ -1059,7 +1097,14 @@ const Commander = (() => {
       controls.firstChild.id='peek';
       if(hidden){line('Game view hidden for handoff.');return;}
       if(game.winner){controls.append(tag('h3',game.log[0]));return;}
-      if(!active()){line(`Computer ${game.stage==='play'?DD.phases[game.phase].toLowerCase():game.stage==='buy'?'selecting forces':'deploying'}.`);return;}
+      if(!active()){
+        if(preview){
+          const cue=tag('p',`${preview.units.map(label).join(', ')}${preview.units.length?': ':''}${preview.text}.`);
+          cue.setAttribute('role','status');
+          controls.append(cue);
+        }else line(`Computer ${game.stage==='play'?DD.phases[game.phase].toLowerCase():game.stage==='buy'?'selecting forces':'deploying'}.`);
+        return;
+      }
       if(game.stage==='buy')purchase();
       else if(game.stage==='deploy')deployment();
       else playDetails(state);
@@ -1078,7 +1123,7 @@ const Commander = (() => {
   $('scenario').onchange();
   $('start').onsubmit=event=>{
     event.preventDefault();settings.close();
-    start($('scenario').value,$('mode').value,Object.fromEntries(['cities','reinforcements','nuclear','disorientation'].map(id=>[id,$(id).checked])),$('setup').value==='quick');
+    start($('scenario').value,$('mode').value,Object.fromEntries(['cities','reinforcements','nuclear','disorientation','slowComputer'].map(id=>[id,$(id).checked])),$('setup').value==='quick');
   };
   $('new').onclick=()=>{clearTimeout(timer);$('cancel').hidden=!game;settings.showModal();};
   $('cancel').onclick=()=>settings.close();

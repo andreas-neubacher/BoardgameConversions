@@ -46,6 +46,10 @@
   aside{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.5rem}
   .panel{padding:.7rem}.stack{display:grid;gap:.5rem;align-content:start}
   #details{overflow:auto;overscroll-behavior:contain} #history{max-height:6rem;overflow:auto;font-size:.83rem}
+  #status h2{font-size:1.05rem}
+  #speed{width:6rem}
+  #unit-stats{border-collapse:collapse;text-align:left}
+  #unit-stats th,#unit-stats td{padding:.2rem .4rem;border-bottom:1px solid var(--line)}
   #history p+p{margin-top:.3rem}.row{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
   .split{justify-content:space-between}.unit-row{width:100%;text-align:left}.badge{font:bold .85rem monospace}
   .phases{display:flex;gap:.25rem;margin-top:.3rem}.phases span{font-size:.72rem;padding:.18rem .35rem;border-radius:.2rem;background:#293549;color:var(--muted)}
@@ -70,10 +74,16 @@
     <div class="legend"><b class="green">Move / deploy</b><b class="red">Fire target</b><b class="violet">Projection aim</b><b class="orange">Landing or entry hazard</b><span>C City · ≈ Swamp · ▲ Volcano · × Slag</span><span>I Infantry · S Slider · T Thumper · W Warrior · B Breeder · P Transport</span></div>
   </section>
   <aside aria-label="Turn controls">
-    <section class="panel" id="status" aria-live="polite"></section>
+    <section class="panel">
+      <div id="status" aria-live="polite"></div>
+      <div class="row split">
+        <button id="next" class="primary" disabled>Next phase</button>
+        <label class="row">Computer delay <input id="speed" type="range" min="0" max="2700" step="100" value="0" aria-valuetext="Fast"><output id="speed-value" for="speed">Fast</output></label>
+      </div>
+    </section>
     <section class="panel stack" id="details" aria-label="Current actions"></section>
     <section class="panel stack">
-      <div class="row split"><h3>Action log</h3><button id="next" class="primary" disabled>Next phase</button></div>
+      <h3>Action log</h3>
       <div id="history" role="log"></div>
     </section>
   </aside>
@@ -90,7 +100,6 @@
     <div><label for="setup">Setup</label><select id="setup">
       <option value="quick">Quick start — preset forces and deployment</option><option value="custom">Custom — buy and deploy your forces</option>
     </select></div>
-    <label><input id="slowComputer" type="checkbox"> Slow computer turns (highlight units before they act)</label>
     <fieldset><legend>Optional rules</legend>
       <label><input id="cities" type="checkbox"> City destruction</label>
       <label><input id="reinforcements" type="checkbox"> Human reinforcements</label>
@@ -117,6 +126,11 @@
   <p><strong>Humans:</strong> I Infantry · S Slider · T Thumper</p>
   <p><strong>Demons:</strong> W Warrior · Wᵇ Ishom-born Warrior · B Breeder · Q Queen Breeder (visible only to the Demons)</p>
   <p><strong>Either side:</strong> P Transport</p>
+  <table id="unit-stats" aria-label="Unit stats">
+    <thead><tr><th>Unit</th><th>Strength</th><th>Range</th><th>Move</th><th>Cost</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>Breeders use their strength only when defending. Transports do not move or fire.</p>
   <button class="primary">Back to game</button>
 </form></dialog>
 <script id="engine">
@@ -305,15 +319,21 @@ const DD = (() => {
   }
   function noteContact(s,u){if(u.side==='D'&&u.world==='H')s.contact=true;}
   function remove(s,list){const dead=new Set(list);s.units=s.units.filter(u=>!dead.has(u));}
-  function pop(s,side){
+  function* popActions(s,side){
     const pending=live(s,side).filter(u=>u.world!==side && !u.born && u.type!=='P' && !covered(s,u));
     for(const u of pending){
       if(!s.units.includes(u) || u.world===side)continue;
       const mate=at(s,u.world,u.hex).find(v=>pending.includes(v) && v!==u &&
         ((u.type==='B'&&v.type==='W') || (u.type==='W'&&v.type==='B')));
-      const result=resolveLanding(s,u.hex,side,u.hex);
-      impact(s,side,result.id,`Pop-back (${result.info})`,mate?[u,mate]:[u]);
+      const units=mate?[u,mate]:[u];
+      yield {units,text:`Preparing to pop back from ${u.hex}`,run:()=>{
+        const result=resolveLanding(s,u.hex,side,u.hex);
+        impact(s,side,result.id,`Pop-back (${result.info})`,units);
+      }};
     }
+  }
+  function pop(s,side){
+    for(const action of popActions(s,side))action.run();
   }
   function carryable(s,u){
     if(!ready(s,u) || s.phase!==1 || u.type!=='W')return [];
@@ -459,7 +479,7 @@ const DD = (() => {
     }
     s.origin=new Map(live(s).map(u=>[u.id,u.hex]));
   }
-  function endPhase(s){
+  function* endPhaseActions(s){
     if(s.winner)return;
     if(s.phase===1&&s.side==='H'){
       s.reinforce=0;
@@ -467,7 +487,7 @@ const DD = (() => {
     }
     if(s.phase<3){beginPhase(s,s.phase+1);return;}
     for(const u of live(s,s.side))u.disrupted=false;
-    pop(s,s.side);
+    yield* popActions(s,s.side);
     checkWin(s);
     if(s.winner)return;
     if(s.side==='H'){
@@ -485,17 +505,26 @@ const DD = (() => {
     }
     s.side=other(s.side);beginPhase(s,0);
   }
+  function endPhase(s){
+    for(const action of endPhaseActions(s))action.run();
+  }
   const canAttack = (s,u) => canNuke(s,u)||demolishable(s,u)||transportActions(s,u).length>0||
     live(s,other(u.side)).some(v=>canFire(s,u,v));
-  function skipEmptyPhases(s){
+  function* emptyPhaseActions(s){
     let skipped=false;
     while(s.stage==='play'&&!s.winner&&!s.advance&&!s.build&&s.phase!==1){
       const eligible=live(s,actor(s)).some(u=>s.phase===0?projectionParty(s,u).length>0:canAttack(s,u));
       if(eligible)break;
-      endPhase(s);
+      yield* endPhaseActions(s);
       skipped=true;
     }
     return skipped;
+  }
+  function skipEmptyPhases(s){
+    const actions=emptyPhaseActions(s);
+    let next=actions.next();
+    while(!next.done){next.value.run();next=actions.next();}
+    return next.value;
   }
   function win(s,side,reason){
     s.winner=side;s.advance=null;s.build=null;
@@ -513,7 +542,7 @@ const DD = (() => {
   return {other,name,units,scenarios,hexes,tiles,roadLinks,terrain,distance,dist,cityGroups,landing,combat,odds,oddsLabels,phases,
     actor,firePhase,live,at,stat,spend,types,say,create,add,canBuy,cap,validRoster,finishBuy,placeable,deploy,finishDeploy,
     ready,projectionParty,scatter,project,moves,move,carryable,covered,build,canFire,defense,fire,advance,
-    transportActions,takeTransport,canNuke,nuke,demolishable,demolish,recruit,recruitable,reserve,canAttack,endPhase,skipEmptyPhases,win};
+    transportActions,takeTransport,canNuke,nuke,demolishable,demolish,recruit,recruitable,reserve,canAttack,endPhase,endPhaseActions,emptyPhaseActions,skipEmptyPhases,win};
 })();
 </script>
 <script id="computer">
@@ -709,7 +738,7 @@ const Commander = (() => {
     if(s.phase===0)yield* projection(s,side);
     else if(s.phase===1)yield* movement(s,side);
     else yield* combat(s,side);
-    DD.endPhase(s);
+    yield* DD.endPhaseActions(s);
   }
   function step(s){
     if(s.stage==='buy')return buy(s);
@@ -741,11 +770,12 @@ const Commander = (() => {
   const controls=$('details'), settings=$('settings'), handoff=$('handoff'), victory=$('victory');
   let game=null, selected=null, target=null, examined=null, attackers=new Set();
   let carrying=null, special=null, enlist=null, timer=null, hover=null;
-  let playback=null, preview=null;
+  let playback=null, preview=null, transitionFrom=null;
+  const delay=()=>Number($('speed').value);
   const label = u => `${stat(u).label} ${u.id}`;
   const sideClass = side => side==='H'?'human':'demon';
   const active = () => game && !game.winner && (game.mode==='hotseat'||actor(game)===game.mode);
-  const interactive = () => active()&&!handoff.open;
+  const interactive = () => active()&&!handoff.open&&!playback;
   const act = (text,action,{disabled=false,cls,pressed}={})=>{
     const el=tag('button',text,cls);el.type='button';el.disabled=disabled;
     if(pressed!==undefined)el.setAttribute('aria-pressed',pressed);
@@ -765,7 +795,7 @@ const Commander = (() => {
   };
   function sync(previous) {
     reset();
-    DD.skipEmptyPhases(game);
+    if(skipEmpty(previous))return;
     if(game.mode==='hotseat'&&!game.winner&&previous!==actor(game)){
       $('handoff-title').textContent=`${name[actor(game)]}: ${game.stage==='buy'?'select forces':game.stage==='deploy'?'deploy forces':DD.phases[game.phase]}`;
       if(!handoff.open)handoff.showModal();
@@ -773,14 +803,36 @@ const Commander = (() => {
     render();
     schedule();
   }
+  function showTransition(actions,first,previous){
+    reset();
+    playback=actions;preview=first.value;transitionFrom=previous;
+    render();schedule();
+  }
+  function skipEmpty(previous){
+    if(!delay()){
+      if(!DD.skipEmptyPhases(game))return false;
+      sync(previous);return true;
+    }
+    const actions=DD.emptyPhaseActions(game), first=actions.next();
+    if(!first.done){showTransition(actions,first,previous);return true;}
+    if(first.value){sync(previous);return true;}
+    return false;
+  }
   function schedule() {
     clearTimeout(timer);
-    if(!game || game.winner || active() || settings.open || victory.open || $('guide').open)return;
+    if(!game || game.winner || (active()&&!playback) || settings.open || victory.open || $('guide').open)return;
     timer=setTimeout(()=>{
       if(settings.open||victory.open||$('guide').open)return;
-      const prev=actor(game);
-      if(!game.options.slowComputer||game.stage!=='play'){
+      const prev=transitionFrom??actor(game);
+      if(!playback&&(!delay()||game.stage!=='play')){
         Commander.step(game);
+        sync(prev);
+        return;
+      }
+      if(!delay()&&playback){
+        if(preview)preview.run();
+        for(const next of playback)next.run();
+        playback=preview=transitionFrom=null;
         sync(prev);
         return;
       }
@@ -790,16 +842,16 @@ const Commander = (() => {
       }else{
         playback??=Commander.actions(game);
         const next=playback.next();
-        if(next.done){playback=null;sync(prev);return;}
+        if(next.done){playback=transitionFrom=null;sync(prev);return;}
         preview=next.value;
       }
       render();
       schedule();
-    },preview?900:playback?450:180);
+    },delay()&&playback?(preview?delay():delay()/2):180);
   }
   function start(scenario,mode,options,quick){
     clearTimeout(timer);
-    playback=preview=null;
+    playback=preview=transitionFrom=null;
     game=DD.create(scenario,mode,options);
     $('show-victory').disabled=false;
     if(quick){
@@ -993,7 +1045,7 @@ const Commander = (() => {
   function applyAction(fn){
     const previous=actor(game);
     fn();
-    if(DD.skipEmptyPhases(game)){sync(previous);return;}
+    if(skipEmpty(previous))return;
     if(selected&&!game.units.includes(selected))selected=null;
     for(const u of attackers)if(!DD.ready(game,u)||!game.units.includes(u))attackers.delete(u);
     target=null;special=null;render();
@@ -1043,6 +1095,15 @@ const Commander = (() => {
       }else line(`${attackers.size} selected · ${state.targets.size} common target hexes.`);
     }
   }
+  function opponentDetails(){
+    if(!examined?.id)return;
+    const opponents=at(game,examined.world,examined.id).filter(u=>u.side!==actor(game));
+    if(!opponents.length)return;
+    controls.append(tag('h3',`Opponent units at ${examined.id}`));
+    const list=tag('ul');
+    for(const u of opponents)list.append(tag('li',`${label(u)}${u.born?' (Ishom-born)':''}${u.disrupted?' · disrupted':''}`,sideClass(u.side)));
+    controls.append(list);
+  }
   function playDetails(state){
     if(game.advance){
       controls.append(tag('h3',`Advance into city ${game.advance.hex}?`));
@@ -1065,6 +1126,7 @@ const Commander = (() => {
       controls.append(options);
     }
     selectedDetails(state);
+    opponentDetails();
     if(examined?.id){
       const stack=at(game,examined.world,examined.id).filter(v=>v.side===actor(game));
       if(stack.length>1){line(`Stack at ${examined.id}`);for(const u of stack)controls.append(unitRow(u,()=>pick(u),u===selected||attackers.has(u)));}
@@ -1095,11 +1157,11 @@ const Commander = (() => {
     if(!game)return;
     const scenario=DD.scenarios[game.scenario], a=actor(game), status=$('status'), next=$('next');
     const hidden=handoff.open, playing=game.stage==='play';
-    status.replaceChildren(tag('h3',scenario.label));
+    $('show-victory').textContent=`${scenario.label}: Winning conditions`;
     const turn=game.winner?(game.winner==='draw'?'Draw':`${name[game.winner]} win`):
       hidden?`${name[a]}: handoff`:
-      playing?`Round ${game.turn} · ${name[a]} ${DD.phases[game.phase]}`:`${name[a]} · ${game.stage==='buy'?'Force selection':'Deployment'}`;
-    status.append(tag('h2',turn,sideClass(a)));
+      playing?`Round ${game.turn} · ${name[a]}`:`${name[a]} · ${game.stage==='buy'?'Force selection':'Deployment'}`;
+    status.replaceChildren(tag('h2',turn,sideClass(a)));
     if(playing&&!game.winner){
       const phases=tag('div',null,'phases');
       DD.phases.forEach((phase,i)=>{const chip=tag('span',phase);if(i===game.phase)chip.setAttribute('aria-current','true');phases.append(chip);});
@@ -1116,7 +1178,7 @@ const Commander = (() => {
       controls.firstChild.id='peek';
       if(hidden){line('Game view hidden for handoff.');return;}
       if(game.winner){controls.append(tag('h3',game.log[0]));return;}
-      if(!active()){
+      if(!active()||playback){
         if(preview){
           const cue=tag('p',`${preview.units.map(label).join(', ')}${preview.units.length?': ':''}${preview.text}.`);
           cue.setAttribute('role','status');
@@ -1124,17 +1186,8 @@ const Commander = (() => {
         }else line(`Computer ${game.stage==='play'?DD.phases[game.phase].toLowerCase():game.stage==='buy'?'selecting forces':'deploying'}.`);
         return;
       }
-      if(examined?.id){
-        const opponents=at(game,examined.world,examined.id).filter(u=>u.side!==a);
-        if(opponents.length){
-          controls.append(tag('h3',`Opponent units at ${examined.id}`));
-          const list=tag('ul');
-          for(const u of opponents)list.append(tag('li',`${label(u)}${u.born?' (Ishom-born)':''}${u.disrupted?' · disrupted':''}`,sideClass(u.side)));
-          controls.append(list);
-        }
-      }
       if(game.stage==='buy')purchase();
-      else if(game.stage==='deploy')deployment();
+      else if(game.stage==='deploy'){opponentDetails();deployment();}
       else playDetails(state);
     });
     $('history').replaceChildren(...(hidden?[]:game.log.map(entry=>tag('p',entry))));
@@ -1144,14 +1197,23 @@ const Commander = (() => {
     const prev=actor(game);
     if(game.stage==='buy')DD.finishBuy(game);
     else if(game.stage==='deploy')DD.finishDeploy(game);
-    else DD.endPhase(game);
+    else if(delay()){
+      const actions=DD.endPhaseActions(game), first=actions.next();
+      if(!first.done){showTransition(actions,first,prev);return;}
+    }else DD.endPhase(game);
     sync(prev);
   };
   $('scenario').onchange=()=>{$('objective').textContent=DD.scenarios[$('scenario').value].objective;};
   $('scenario').onchange();
   $('start').onsubmit=event=>{
     event.preventDefault();settings.close();
-    start($('scenario').value,$('mode').value,Object.fromEntries(['cities','reinforcements','nuclear','disorientation','slowComputer'].map(id=>[id,$(id).checked])),$('setup').value==='quick');
+    start($('scenario').value,$('mode').value,Object.fromEntries(['cities','reinforcements','nuclear','disorientation'].map(id=>[id,$(id).checked])),$('setup').value==='quick');
+  };
+  $('speed').oninput=()=>{
+    const text=delay()?`${delay()/1000} s`:'Fast';
+    $('speed-value').value=text;
+    $('speed').setAttribute('aria-valuetext',text);
+    schedule();
   };
   $('new').onclick=()=>{clearTimeout(timer);$('cancel').hidden=!game;settings.showModal();};
   $('cancel').onclick=()=>settings.close();
@@ -1169,6 +1231,12 @@ const Commander = (() => {
   $('guide').onclose=schedule;
   handoff.oncancel=event=>event.preventDefault();
   handoff.onclose=render;
+  $('unit-stats').tBodies[0].append(...Object.values(DD.units).map(u=>{
+    const row=tag('tr');
+    row.append(tag('th',u.label),...[u.strength,u.range,u.move,u.price].map(value=>tag('td',String(value))));
+    row.firstChild.scope='row';
+    return row;
+  }));
   buildBoards();
   render();
   $('new').click();

@@ -10,9 +10,9 @@ Choose a scenario, optional rules, and either quick start or custom force select
 
 Select **Winning conditions** in the header to see the current scenario's objective without taking up space in the action panel.
 
-Open **How to play** for the counter legend. Select a hex to see any opponent units occupying it in the action panel.
+Open **How to play** for the counter legend and unit stats. Select a hex to see any opponent units occupying it in the action panel.
 
-For solo play, enable **Slow computer turns** in the New game dialog to see which units will act and what they are about to do. The computer pauses briefly between actions.
+Use **Computer delay** above the action panel to set the preview delay from Fast to 2.7 seconds. At slower settings, counters are highlighted before computer actions and end-of-turn pop-back.
 
 Projection and fire phases skip automatically when the acting side has no legal action.
 

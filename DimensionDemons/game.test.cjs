@@ -150,6 +150,25 @@ test('empty projection and fire phases skip without losing recovery or pop-back'
   assert.equal(warrior.world, 'D');
 });
 
+test('empty phases preview paired pop-back before changing worlds or handing off', () => {
+  const s = battle();
+  s.phase = 2;
+  const warrior = DD.add(s, 'W', 'D', 'H', '1205');
+  const breeder = DD.add(s, 'B', 'D', 'H', '1205');
+  DD.add(s, 'I', 'H', 'H', '0415');
+  const sequence = DD.emptyPhaseActions(s);
+  const { value: action } = sequence.next();
+  assert.ok(action.units.includes(warrior) && action.units.includes(breeder));
+  assert.equal(warrior.world, 'H');
+  assert.equal(s.side, 'D');
+  action.run();
+  assert.equal(warrior.world, 'D');
+  assert.equal(breeder.hex, warrior.hex);
+  assert.equal(sequence.next().done, true);
+  assert.equal(s.side, 'H');
+  assert.equal(s.phase, 1);
+});
+
 test('special attacks and pending advances keep otherwise empty fire phases open', () => {
   const s = battle('counter', { nuclear: true });
   s.phase = 2;

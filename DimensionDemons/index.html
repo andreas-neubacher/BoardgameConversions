@@ -56,7 +56,7 @@
 </style>
 <header>
   <h1>Dimension Demons</h1>
-  <div class="row"><button id="help">How to play</button><button id="new">New game</button></div>
+  <div class="row"><button id="show-victory" aria-haspopup="dialog" disabled>Winning conditions</button><button id="help">How to play</button><button id="new">New game</button></div>
 </header>
 <main id="game">
   <section class="maps" aria-label="Game boards">
@@ -96,6 +96,12 @@
     <div class="row"><button type="submit" class="primary">Start game</button><button id="cancel" type="button">Resume game</button></div>
   </form>
 </dialog>
+<dialog id="victory" aria-labelledby="victory-title"><form method="dialog">
+  <h2 id="victory-title">Winning conditions</h2>
+  <h3 id="victory-scenario"></h3>
+  <p id="victory-objective"></p>
+  <button class="primary">Back to game</button>
+</form></dialog>
 <dialog id="handoff"><form method="dialog"><h2 id="handoff-title"></h2><p>Pass the screen to the indicated player before continuing.</p><button class="primary">Ready</button></form></dialog>
 <dialog id="guide"><form method="dialog">
   <h2>Field guide</h2>
@@ -694,7 +700,7 @@ const Commander = (() => {
   const {actor,stat,name,tiles,terrain,at,live,distance,other}=DD;
   const boards={H:new Map(),D:new Map()};
   const cursor={H:'1008',D:'1008'};
-  const controls=$('details'), settings=$('settings'), handoff=$('handoff');
+  const controls=$('details'), settings=$('settings'), handoff=$('handoff'), victory=$('victory');
   let game=null, selected=null, target=null, examined=null, attackers=new Set();
   let carrying=null, special=null, enlist=null, timer=null, hover=null;
   const label = u => `${stat(u).label} ${u.id}`;
@@ -729,9 +735,9 @@ const Commander = (() => {
   }
   function schedule() {
     clearTimeout(timer);
-    if(!game || game.winner || active() || settings.open || $('guide').open)return;
+    if(!game || game.winner || active() || settings.open || victory.open || $('guide').open)return;
     timer=setTimeout(()=>{
-      if(settings.open||$('guide').open)return;
+      if(settings.open||victory.open||$('guide').open)return;
       const prev=actor(game);
       Commander.step(game);
       sync(prev);
@@ -740,6 +746,7 @@ const Commander = (() => {
   function start(scenario,mode,options,quick){
     clearTimeout(timer);
     game=DD.create(scenario,mode,options);
+    $('show-victory').disabled=false;
     if(quick){
       Commander.buy(game);Commander.buy(game);
       Commander.deploy(game);Commander.deploy(game);
@@ -1031,7 +1038,7 @@ const Commander = (() => {
     if(!game)return;
     const scenario=DD.scenarios[game.scenario], a=actor(game), status=$('status'), next=$('next');
     const hidden=handoff.open, playing=game.stage==='play';
-    status.replaceChildren(tag('h3',scenario.label),tag('p',scenario.objective,'muted'));
+    status.replaceChildren(tag('h3',scenario.label));
     const turn=game.winner?(game.winner==='draw'?'Draw':`${name[game.winner]} win`):
       hidden?`${name[a]}: handoff`:
       playing?`Round ${game.turn} · ${name[a]} ${DD.phases[game.phase]}`:`${name[a]} · ${game.stage==='buy'?'Force selection':'Deployment'}`;
@@ -1077,6 +1084,14 @@ const Commander = (() => {
   $('cancel').onclick=()=>settings.close();
   settings.oncancel=event=>{if(!game)event.preventDefault();};
   settings.onclose=schedule;
+  $('show-victory').onclick=()=>{
+    clearTimeout(timer);
+    const scenario=DD.scenarios[game.scenario];
+    $('victory-scenario').textContent=scenario.label;
+    $('victory-objective').textContent=scenario.objective;
+    victory.showModal();
+  };
+  victory.onclose=schedule;
   $('help').onclick=()=>{clearTimeout(timer);$('guide').showModal();};
   $('guide').onclose=schedule;
   handoff.oncancel=event=>event.preventDefault();

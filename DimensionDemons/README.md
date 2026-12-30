@@ -8,6 +8,8 @@ Open [`index.html`](index.html) directly in a browser. The game is a single file
 
 Choose a scenario, optional rules, and either quick start or custom force selection and deployment. Click a unit to see legal moves or targets; click a highlighted hex to move, aim a projection, or select a target. In a fire phase, click additional friendly units to combine their strength. For keyboard play, Tab to a map and use the arrow keys and Enter.
 
+Select **Winning conditions** in the header to see the current scenario's objective without taking up space in the action panel.
+
 - [Complete rules, sections 1.0–17.4](docs/rules.md)
 - [Terrain, unit, combat, and projection tables](docs/tables.md)
 - [Original map and rulebook photos](rules/README.md)

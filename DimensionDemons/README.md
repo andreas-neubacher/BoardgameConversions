@@ -10,6 +10,8 @@ Choose a scenario, optional rules, and either quick start or custom force select
 
 Select **Winning conditions** in the header to see the current scenario's objective without taking up space in the action panel.
 
+Open **How to play** for the counter legend. Select a hex to see any opponent units occupying it in the action panel.
+
 For solo play, enable **Slow computer turns** in the New game dialog to see which units will act and what they are about to do. The computer pauses briefly between actions.
 
 Projection and fire phases skip automatically when the acting side has no legal action.

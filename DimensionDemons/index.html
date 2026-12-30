@@ -113,6 +113,10 @@
   <p>In a fire phase, select one or more attackers, then choose a pink target. The panel shows the odds before you roll. Select a unit in a stack from the panel if the hex contains more than one.</p>
   <p>The Demons act first. Each side projects, moves, receives defensive fire, then fires back. Recovery and compulsory return to the home world are automatic. Units overseas need friendly transport cover within five hexes unless bred on Ishom.</p>
   <p>Board shortcuts: focus a map, use arrow keys to move the hex cursor and Enter or Space to select. Hover a hex to see terrain and action details.</p>
+  <h3>Unit legend</h3>
+  <p><strong>Humans:</strong> I Infantry · S Slider · T Thumper</p>
+  <p><strong>Demons:</strong> W Warrior · Wᵇ Ishom-born Warrior · B Breeder · Q Queen Breeder (visible only to the Demons)</p>
+  <p><strong>Either side:</strong> P Transport</p>
   <button class="primary">Back to game</button>
 </form></dialog>
 <script id="engine">
@@ -1119,6 +1123,15 @@ const Commander = (() => {
           controls.append(cue);
         }else line(`Computer ${game.stage==='play'?DD.phases[game.phase].toLowerCase():game.stage==='buy'?'selecting forces':'deploying'}.`);
         return;
+      }
+      if(examined?.id){
+        const opponents=at(game,examined.world,examined.id).filter(u=>u.side!==a);
+        if(opponents.length){
+          controls.append(tag('h3',`Opponent units at ${examined.id}`));
+          const list=tag('ul');
+          for(const u of opponents)list.append(tag('li',`${label(u)}${u.born?' (Ishom-born)':''}${u.disrupted?' · disrupted':''}`,sideClass(u.side)));
+          controls.append(list);
+        }
       }
       if(game.stage==='buy')purchase();
       else if(game.stage==='deploy')deployment();

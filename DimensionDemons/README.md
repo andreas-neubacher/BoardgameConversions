@@ -1,5 +1,9 @@
 # Dimension Demons
 
+This is a conversion of [MicroGame 17 by Metagaming](https://boardgamegeek.com/boardgame/5204/dimension-demons).
+
+## How To
+
 Open [`index.html`](index.html) directly in a browser. The game is a single file with no installation, server, or internet connection required. Play either faction against the computer, or share the screen for a two-player hotseat match.
 
 Choose a scenario, optional rules, and either quick start or custom force selection and deployment. Click a unit to see legal moves or targets; click a highlighted hex to move, aim a projection, or select a target. In a fire phase, click additional friendly units to combine their strength. For keyboard play, Tab to a map and use the arrow keys and Enter.

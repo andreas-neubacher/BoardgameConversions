@@ -1,0 +1,121 @@
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { test } = require('node:test');
+const { runInNewContext } = require('node:vm');
+
+const html = readFileSync(`${__dirname}/index.html`, 'utf8');
+const scripts = ['engine', 'computer'].map(id => html.split(`<script id="${id}">`)[1].split('</script>')[0]);
+const { DD, Commander } = runInNewContext(`${scripts.join('\n')}\n; ({ DD, Commander })`);
+
+function battle(scenario = 'counter', options = {}, die = 1) {
+  const s = DD.create(scenario, 'hotseat', options, () => die);
+  s.stage = 'play';
+  s.side = 'D';
+  return s;
+}
+
+test('quick start satisfies all scenario budgets, deployment restrictions, and starts with Demons', () => {
+  for (const [id, scenario] of Object.entries(DD.scenarios)) {
+    const s = DD.create(id, 'H');
+    for (let i = 0; i < 4; i++) Commander.step(s);
+    assert.equal(s.stage, 'play');
+    assert.equal(s.side, 'D');
+    for (const side of ['H', 'D']) {
+      assert.ok(DD.spend(s.roster[side]) <= scenario[side]);
+      assert.ok((s.roster[side].P || 0) <= scenario.transports[side]);
+      assert.ok(DD.live(s, side).every(u => u.world === side && DD.hexes.has(u.hex)));
+    }
+    const humans = DD.live(s, 'H');
+    assert.equal(new Set(humans.map(u => u.hex)).size, humans.length);
+    assert.equal(s.units.filter(u => u.queen).length, id === 'invasion' ? 1 : 0);
+  }
+});
+
+test('projection distinguishes a paired arrival, city slag, and unsupported pop-back', () => {
+  const s = battle();
+  DD.add(s, 'I', 'H', 'H', '1303');
+  DD.add(s, 'I', 'H', 'H', '0408');
+  const b = DD.add(s, 'B', 'D', 'D', '1008');
+  const w = DD.add(s, 'W', 'D', 'D', '1008');
+  DD.add(s, 'P', 'D', 'D', '1008');
+  DD.add(s, 'P', 'D', 'D', '1302');
+  const collision = DD.add(s, 'W', 'D', 'D', '1302');
+  DD.project(s, b, 'H', '1009');
+  assert.equal(w.hex, b.hex);
+  assert.equal(b.world, 'H');
+  assert.equal(DD.projectionParty(s, w).length, 0);
+  DD.project(s, collision, 'H', '1303');
+  assert.equal(DD.terrain(s, 'H', '1303'), 'slag');
+  assert.equal(DD.at(s, 'H', '1303').length, 0);
+  for (let i = 0; i < 4; i++) DD.endPhase(s);
+  assert.equal(b.world, 'D');
+  assert.equal(w.hex, '1009');
+  assert.equal(b.hex, w.hex);
+});
+
+test('road movement, swamp cost, and blocked exits respect allowance and occupancy', () => {
+  const s = battle();
+  s.side = 'H';
+  const i = DD.add(s, 'I', 'H', 'H', '0509');
+  DD.add(s, 'I', 'H', 'H', '0609');
+  DD.add(s, 'W', 'D', 'H', '0409');
+  DD.endPhase(s);
+  const moves = DD.moves(s, i);
+  assert.equal(moves.has('0409'), false);
+  assert.equal(moves.has('0609'), false);
+  assert.equal(moves.get('0810').cost, 1.5);
+  assert.equal(moves.has('0611'), false);
+  DD.move(s, i, '0810');
+  assert.equal(DD.moves(s, i).size, 0);
+});
+
+test('combined fire rounds down, uses city defense, and a second disruption eliminates', () => {
+  const s = battle('counter', {}, 2);
+  const i = DD.add(s, 'I', 'H', 'H', '0806');
+  const w1 = DD.add(s, 'W', 'D', 'H', '0805');
+  const w2 = DD.add(s, 'W', 'D', 'H', '0807');
+  const w3 = DD.add(s, 'W', 'D', 'H', '0705');
+  const w4 = DD.add(s, 'W', 'D', 'H', '0906');
+  DD.add(s, 'I', 'H', 'H', '0415');
+  s.phase = 3;
+  assert.equal(DD.defense(s, i), 4);
+  assert.equal(DD.odds(6, 4), 2);
+  DD.fire(s, [w1, w2], i);
+  assert.equal(i.disrupted, true);
+  assert.throws(() => DD.fire(s, [w1], i), /Choose attackers/);
+  DD.fire(s, [w3, w4], i);
+  assert.equal(s.units.includes(i), false);
+  assert.equal(s.advance.hex, '0806');
+  DD.advance(s, w3);
+  DD.build(s, '0806');
+  assert.equal(DD.covered(s, w4), true);
+});
+
+test('reinforcement allowance survives Demon movement and is spent by Human units', () => {
+  const s = battle('counter', { reinforcements: true });
+  s.side = 'H'; s.phase = 3; s.turn = 9;
+  DD.add(s, 'I', 'H', 'H', '0415');
+  DD.add(s, 'W', 'D', 'D', '0708');
+  DD.endPhase(s);
+  for (let i = 0; i < 5; i++) DD.endPhase(s);
+  assert.equal(s.turn, 10);
+  assert.equal(s.side, 'H');
+  assert.equal(s.phase, 1);
+  assert.equal(s.reinforce, 10);
+  DD.recruit(s, 'T', '0011');
+  assert.equal(s.reinforce, 4);
+  assert.equal(DD.moves(s, DD.at(s, 'H', '0011')[0]).size, 0);
+  DD.endPhase(s);
+  assert.equal(s.reinforce, 0);
+});
+
+test('computer takes legal turns in all scenarios and Invasion resolves on schedule', () => {
+  for (const scenario of Object.keys(DD.scenarios)) {
+    const s = DD.create(scenario, 'H', { nuclear: true }, () => 1);
+    for (let i = 0; i < 4; i++) Commander.step(s);
+    for (let i = 0; i < (scenario === 'invasion' ? 40 : 8) && !s.winner; i++) Commander.step(s);
+    assert.ok(s.log.length > 1);
+    assert.ok(s.units.every(u => DD.hexes.has(u.hex)));
+    if (scenario === 'invasion') assert.ok(s.winner);
+  }
+});

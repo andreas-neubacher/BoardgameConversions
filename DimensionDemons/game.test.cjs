@@ -27,6 +27,9 @@ test('quick start satisfies all scenario budgets, deployment restrictions, and s
     }
     const humans = DD.live(s, 'H');
     assert.equal(new Set(humans.map(u => u.hex)).size, humans.length);
+    for (const transport of DD.live(s, 'D').filter(u => u.type === 'P')) {
+      assert.ok(DD.at(s, transport.world, transport.hex).filter(u => u.type === 'B').length <= 1);
+    }
     assert.equal(s.units.filter(u => u.queen).length, id === 'invasion' ? 1 : 0);
   }
 });
@@ -68,6 +71,21 @@ test('road movement, swamp cost, and blocked exits respect allowance and occupan
   assert.equal(moves.has('0611'), false);
   DD.move(s, i, '0810');
   assert.equal(DD.moves(s, i).size, 0);
+});
+
+test('a Warrior can carry a Breeder into an Ishom city and build a Transport', () => {
+  const s = battle();
+  const warrior = DD.add(s, 'W', 'D', 'H', '0805');
+  const breeder = DD.add(s, 'B', 'D', 'H', '0805');
+  DD.add(s, 'I', 'H', 'H', '0415');
+  DD.endPhase(s);
+  assert.ok(DD.carryable(s, warrior).includes(breeder));
+  assert.ok(DD.buildable(s, warrior, '0806'));
+  DD.move(s, warrior, '0806', breeder);
+  assert.ok(s.build.sites.includes('0806'));
+  DD.build(s, '0806');
+  assert.ok(DD.covered(s, breeder));
+  assert.equal(DD.buildable(s, warrior, '0806'), false);
 });
 
 test('Demon disorientation limits newly projected Warriors to one hex, not one movement point', () => {

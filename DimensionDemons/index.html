@@ -36,6 +36,7 @@
   @media(prefers-reduced-motion:reduce){.counter.computer-active{animation:none}}
   .token{fill:#111621;font:bold .56px system-ui}
   .hex.move,.hex.deploy{fill:#1e6251;stroke:var(--move);stroke-width:.075}
+  .hex.build-site{stroke:#fff1a1;stroke-width:.12}
   .hex.target,.hex.blast{fill:#77334a;stroke:var(--target);stroke-width:.09}
   .hex.jump{stroke:var(--jump);stroke-width:.075}.hex.jump.mirror{stroke:#fff;stroke-width:.13}
   .hex.hazard{stroke:#ffbc78;stroke-dasharray:.17 .11;stroke-width:.09}
@@ -126,6 +127,7 @@
   <p><strong>Humans:</strong> I Infantry · S Slider · T Thumper</p>
   <p><strong>Demons:</strong> W Warrior · Wᵇ Ishom-born Warrior · B Breeder · Q Queen Breeder (visible only to the Demons)</p>
   <p><strong>Either side:</strong> P Transport</p>
+  <p>To build a Transport, move a Demon Warrior into a city on Ishom. Projecting straight into a city destroys the arriving units. To project a Breeder, stack it with one Warrior and a Transport, then select the Breeder. To move it on the ground, select its Warrior and choose <strong>Carry</strong>. Two Breeders on one Transport leave no room for a Warrior.</p>
   <table id="unit-stats" aria-label="Unit stats">
     <thead><tr><th>Unit</th><th>Strength</th><th>Range</th><th>Move</th><th>Cost</th></tr></thead>
     <tbody></tbody>
@@ -541,7 +543,7 @@ const DD = (() => {
   }
   return {other,name,units,scenarios,hexes,tiles,roadLinks,terrain,distance,dist,cityGroups,landing,combat,odds,oddsLabels,phases,
     actor,firePhase,live,at,stat,spend,types,say,create,add,canBuy,cap,validRoster,finishBuy,placeable,deploy,finishDeploy,
-    ready,projectionParty,scatter,project,moves,move,carryable,covered,build,canFire,defense,fire,advance,
+    ready,projectionParty,scatter,project,moves,move,carryable,covered,buildable,build,canFire,defense,fire,advance,
     transportActions,takeTransport,canNuke,nuke,demolishable,demolish,recruit,recruitable,reserve,canAttack,endPhase,endPhaseActions,emptyPhaseActions,skipEmptyPhases,win};
 })();
 </script>
@@ -575,6 +577,7 @@ const Commander = (() => {
       const candidates=tiles.filter(h=>DD.placeable(s,u,h.id));
       const chosen=best(candidates,({id})=>{
         const occupied=at(s,side,id);
+        if(type==='B'&&occupied.some(v=>v.type==='B'))return -100;
         if(type==='P'){
           if(!safe(s,other(side),id))return -100;
           const aims=side==='D'?[...cities,...hostile]:['1310','1008','0914'];
@@ -976,7 +979,8 @@ const Commander = (() => {
     const listed=state.world===world&&state.targets.get(id);
     const range=state.jump===world?distance(selected.hex,id):null;
     const hits=range===null?0:DD.landing.filter(row=>!row[range<=5?0:range<=10?1:2]).length;
-    const opts=step?` · ${step.hazard?'lethal entry':`${step.cost} ${enlist?'strength':'MP'}`}`:
+    const sites=step?.path?.filter(h=>DD.buildable(game,selected,h))||[];
+    const opts=step?` · ${step.hazard?'lethal entry':`${step.cost} ${enlist?'strength':'MP'}`}${sites.length?` · Build Transport at ${sites.join(', ')}`:''}`:
       range!==null?` · ${range} from mirror · ${hits}/6 on target${special!=='nuke'&&landingHazard(world,id)?' · hazardous landing':''}`:
       listed?` · ${listed.map(u=>`${stat(u).label} (defense ${DD.defense(game,u)})`).join(', ')}`:'';
     box.textContent=`${world==='H'?'Ishom':'Demon world'} ${id} · ${terrain(game,world,id)}${road}${opts}`;
@@ -990,6 +994,7 @@ const Commander = (() => {
       const classes=['hex',t];
       if(road)classes.push('road');
       if(state.world===world&&state.possible.has(id))classes.push(state.possible.get(id).hazard?'hazard':'move');
+      if(state.world===world&&state.possible.has(id)&&selected&&DD.buildable(game,selected,id))classes.push('build-site');
       if(state.world===world&&state.targets.has(id))classes.push('target');
       if(state.world===world&&state.blast.has(id))classes.push('blast');
       if(state.jump===world){
@@ -1032,6 +1037,9 @@ const Commander = (() => {
     const force=live(game,actor(game)), unplaced=force.filter(u=>!u.hex);
     controls.append(tag('h3',`${unplaced.length} to deploy`));
     line('Choose a unit here, then click a green hex. You can reposition placed units before confirming.');
+    if(a==='D'&&force.some(u=>u.type==='B'&&u.hex&&at(game,'D',u.hex).filter(v=>v.type==='B').length>1)){
+      line('Two Breeders share a Transport. Move one to another hex before finishing deployment if you want to leave room for a Warrior.');
+    }
     if(game.side==='D'&&game.scenario==='invasion'){
       const row=tag('div',null,'row');
       row.append(tag('span','Secret Queen:'));
@@ -1065,9 +1073,13 @@ const Commander = (() => {
           const {world,id}=target;applyAction(()=>DD.project(game,u,world,id,special==='nuke'));
         },{cls:'primary'}));
       }
+    }else if(game.phase===0&&u.type==='B'){
+      line('A Breeder needs a ready Warrior and a friendly Transport in its hex to project.');
     }else if(game.phase===1){
       const breeders=DD.carryable(game,u);
       for(const b of breeders)controls.append(act(`Carry ${label(b)}`,()=>{carrying=carrying===b?null:b;render();},{pressed:carrying===b}));
+      if(u.type==='B')line('Breeders cannot move on their own. Select a Warrior that started here and choose Carry.');
+      if(u.type==='W'&&u.world==='H')line('Move into a gold-outlined city to build a Transport there, if a counter is available.');
       line(`${state.world===u.world?state.possible.size:0} legal destinations${carrying?' while carrying':''}.`);
     }else if(DD.firePhase(game)){
       if(DD.canNuke(game,u))controls.append(act('Aim nuclear strike',()=>{
@@ -1113,7 +1125,7 @@ const Commander = (() => {
     }
     if(game.build){
       controls.append(tag('h3','Build a Transport?'));
-      for(const id of game.build.sites)controls.append(act(`Build at ${id}`,()=>applyAction(()=>DD.build(game,id))));
+      for(const id of game.build.sites)controls.append(act(`Build Transport at ${id}`,()=>applyAction(()=>DD.build(game,id)),{cls:'primary'}));
       controls.append(act('Skip construction',()=>applyAction(()=>{game.build=null;})));
       return;
     }

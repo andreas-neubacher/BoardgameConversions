@@ -16,6 +16,8 @@ Use **Computer delay** above the action panel to set the preview delay from Fast
 
 Projection and fire phases skip automatically when the acting side has no legal action.
 
+Demon Warriors can build a Transport when they enter a city on Ishom during ground movement or advance after combat. Pair one Breeder with one Warrior on a Transport to project both. For ground movement, select the Warrior and use **Carry**.
+
 - [Complete rules, sections 1.0–17.4](docs/rules.md)
 - [Terrain, unit, combat, and projection tables](docs/tables.md)
 - [Original map and rulebook photos](rules/README.md)

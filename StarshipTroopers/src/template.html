@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starship Troopers - Scenario One</title>
+  <style>/* GAME_STYLES */</style>
+</head>
+<body>
+  <header class="masthead">
+    <div><p class="eyebrow">Offline tabletop adaptation</p><h1>Starship Troopers</h1></div>
+    <p class="header-subtitle"><span id="scenario-header">Scenario One</span></p>
+  </header>
+  <main>
+    <section id="welcome" class="welcome card">
+      <p class="eyebrow">Scenario selection</p>
+      <h2>Choose your mission</h2>
+      <p>Play against the computer or share this device with another player.</p>
+      <div class="notice"><strong>Provisional map.</strong> The original map photo is incomplete. This original map is a temporary substitute, not a reconstruction.</div>
+      <div class="choice-grid">
+        <button id="hotseat" class="choice"><strong>Hotseat</strong><span>Two players, one device</span></button>
+        <button id="pve-terran" class="choice"><strong>Play Terran</strong><span>Against computer Humanoids</span></button>
+        <button id="pve-humanoid" class="choice"><strong>Play Humanoid</strong><span>Against computer Terrans</span></button>
+      </div>
+      <label class="scenario-choice" for="scenario-select"><strong>Scenario</strong><select id="scenario-select"><option value="one">Scenario One - single squad drop</option><option value="three">Scenario Three - six squad drops</option></select></label>
+      <label class="file-button">Load saved game<input id="load-start" type="file" accept=".json,application/json"></label>
+      <p class="muted small">Local save files contain both sides' hidden information.</p>
+    </section>
+    <section id="game" hidden>
+      <div class="gamebar card">
+        <div><p class="eyebrow">Current operation</p><h2 id="status"></h2><p id="phase-help" class="muted"></p><span id="phase-progress" class="badge"></span></div>
+        <div class="game-actions">
+          <button id="next-phase" class="primary"></button>
+          <button id="undo-move">Undo move</button>
+          <button id="next-unit">Next unit</button>
+          <button id="save">Save</button>
+          <button id="rules-open">How to play</button>
+          <details class="secondary-menu"><summary>Menu</summary><div class="menu-actions">
+            <label class="file-button">Load<input id="load-game" type="file" accept=".json,application/json"></label>
+            <button id="new-game">New game</button>
+          </div></details>
+        </div>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div class="layout">
+        <aside id="force-panel" class="card force-panel">
+          <div class="section-heading"><div><p class="eyebrow">Force management</p><h3 id="force-panel-title">Roster</h3></div></div>
+          <div id="force-panel-content"></div>
+        </aside>
+        <section class="board-card card">
+          <div class="section-heading"><div><p class="eyebrow">Tactical display</p><h3>Battlefield</h3></div></div>
+          <p id="board-help" class="muted small"></p>
+          <div class="board-toolbar" aria-label="Battlefield view controls">
+            <button id="zoom-in" type="button" title="Zoom in at the map center">Zoom in</button>
+            <button id="zoom-out" type="button" title="Zoom out at the map center">Zoom out</button>
+            <button id="fit-battlefield" type="button" title="Fit the complete battlefield">Fit battlefield</button>
+            <button id="center-selected" type="button" title="Center the selected unit">Center selected unit</button>
+            <button id="return-view" type="button" title="Return to the previous battlefield view">Return to previous view</button>
+          </div>
+          <div class="board-overlays" aria-label="Optional battlefield overlays">
+            <label><input type="checkbox" id="overlay-ready" checked> Readiness</label>
+            <label><input type="checkbox" id="overlay-objectives"> Objectives</label>
+            <label><input type="checkbox" id="overlay-squads"> Squads</label>
+            <label><input type="checkbox" id="overlay-damage" checked> Damage</label>
+          </div>
+          <div class="board-scroll"><svg id="board" role="img" aria-label="Interactive hex map"></svg></div>
+          <p class="muted small">Counter count is not combat strength. Hover or focus a hex for terrain and contents.</p>
+          <div class="legend"><span><i class="swatch terran"></i>Terran</span><span><i class="swatch humanoid"></i>Humanoid</span><span><i class="swatch selected"></i>Selected</span><span><i class="swatch ranged-shooter"></i>Ranged shooter</span><span><i class="swatch ranged-range"></i>Ranged range/target</span><span><i class="swatch moved"></i>Moved</span><span><i class="swatch damaged"></i>Damage</span><span><i class="swatch concealed"></i>Concealed ?</span><span><i class="swatch legal"></i>Legal step</span></div>
+        </section>
+        <aside class="card side-panel">
+          <section id="hex-inspector" class="hex-inspector" aria-live="polite">
+            <h4>Hex inspection</h4>
+            <p class="muted small">Hover over or select a hex.</p>
+          </section>
+          <div class="section-heading"><div><p class="eyebrow">Command panel</p><h3 id="panel-title">Orders</h3></div></div>
+          <div id="panel"></div>
+        </aside>
+      </div>
+      <section id="unit-status-row" class="unit-status-row" aria-label="Unit status summary"></section>
+      <div id="combat-result" class="combat-result" role="status" hidden></div>
+      <dialog id="rules-dialog" aria-labelledby="rules-title">
+        <h2 id="rules-title">Scenario rules: how to play</h2>
+        <div id="rules-scenario-summary"></div>
+        <h3>Read your counters</h3>
+        <p>Attack is strength contributed when attacking; defense is strength when defending; move is the movement-point allowance. T1 means one Terran counter, not attack strength 1. Concealed enemy details stay hidden.</p>
+        <h3>Your turn</h3>
+        <p>Terrans act first, then Humanoids. Each side moves, then fights. Select a unit and click adjacent highlighted hexes. Changing units completes the previous unit's movement. Movement and attacks are optional.</p>
+        <h3>Close combat</h3>
+        <p>Opponents must share a hex. Select attackers and defenders, inspect the preview, then roll. Add attack strengths and compare with total defense; odds round down to a table column. An attack needs at least 1:3 odds. Each unit attacks or is attacked at most once per combat phase. Workers cannot initiate attacks.</p>
+        <p>City terrain subtracts 1 from the roll. Rough terrain subtracts 1 when Humanoids defend. A strongpoint protects up to four units: attack its entire garrison together at defense 9, separately from units outside it.</p>
+        <h3>Results</h3>
+        <p>Miss does nothing. Disruption and stun prevent movement and attacks during the affected unit's next segment, then expire. Light damage stuns. Heavy damage also permanently prevents close-combat attacks. Wounded or killed Terrans cannot move or attack again; their counters remain. Eliminated Humanoids are removed.</p>
+        <h3>Objectives</h3>
+        <p>Scenario One uses victory points; ties favor Humanoids. Scenario Three uses the objectives and casualty limit described above. A functional Terran can destroy an undefended installation by occupying its hex from the start through the end of the Terran segment.</p>
+        <p class="muted small">This is a high-level guide to the basic scenario. The MVP uses a provisional map and the printed attack table rather than the conflicting example.</p>
+        <form method="dialog"><button class="primary">Close guide</button></form>
+      </dialog>
+      <section class="card log-card"><details><summary>Combat log</summary><ol id="log"></ol></details></section>
+    </section>
+  </main>
+  <div id="handoff" class="overlay" hidden>
+    <div class="handoff-card"><p class="eyebrow">Private handoff</p><h2 id="handoff-title"></h2><p>Pass the device to this player before continuing.</p><button id="continue" class="primary">Ready</button></div>
+  </div>
+  <script>/* GAME_ENGINE */</script>
+  <script>/* GAME_AI */</script>
+  <script>/* GAME_UI */</script>
+</body>
+</html>

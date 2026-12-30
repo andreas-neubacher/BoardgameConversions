@@ -1,0 +1,3210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starship Troopers - Scenario One</title>
+  <style>:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10191c; color: #e7ece8; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(circle at 75% 0, #263d39, #10191c 44rem); min-height: 100vh; }
+button, .file-button { font: inherit; color: inherit; background: #263d3d; border: 1px solid #4a6360; border-radius: 6px; padding: .6rem .8rem; cursor: pointer; }
+button:hover, .file-button:hover { background: #35534f; }
+button:focus-visible, .file-button:focus-within { outline: 3px solid #dfb86e; outline-offset: 2px; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+button.primary { background: #d7a657; color: #17211d; border-color: #e9c482; font-weight: 750; }
+button.primary:hover { background: #e9bd73; }
+[hidden] { display: none !important; }
+.masthead { display: flex; justify-content: space-between; align-items: end; gap: 1rem; padding: 1.25rem clamp(1rem, 3vw, 3rem); border-bottom: 1px solid #3a504b; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(1.35rem, 3vw, 2rem); letter-spacing: .07em; text-transform: uppercase; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+.eyebrow { color: #dcba7e; font-size: .68rem; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; margin-bottom: .35rem; }
+.header-subtitle { color: #afc0b9; font-size: .9rem; }
+.header-subtitle span { color: #d7a657; padding: 0 .4rem; }
+main { max-width: 1800px; margin: auto; padding: 1rem clamp(.75rem, 2vw, 2rem) 2rem; }
+.card { background: #182725; border: 1px solid #3a514b; border-radius: 10px; box-shadow: 0 8px 25px #0003; }
+.welcome { max-width: 820px; margin: 6vh auto; padding: clamp(1.25rem, 4vw, 2.5rem); }
+.welcome > p:not(.eyebrow) { margin-top: .7rem; }
+.notice { border-left: 3px solid #d5ab62; background: #3e3827; color: #eeddbb; padding: .8rem 1rem; border-radius: 4px; line-height: 1.4; margin: 1.25rem 0; }
+.scenario-choice { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 1rem; color: #c7d3cc; }
+.scenario-choice select { min-width: 260px; padding: .55rem; background: #263d3d; color: #e7ece8; border: 1px solid #4a6360; border-radius: 6px; }
+.scenario-choice { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 1rem; color: #c7d3cc; }
+.scenario-choice select { min-width: 260px; padding: .55rem; background: #263d3d; color: #e7ece8; border: 1px solid #4a6360; border-radius: 6px; }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; margin-bottom: 1.2rem; }
+.choice { text-align: left; min-height: 90px; display: flex; flex-direction: column; justify-content: center; gap: .4rem; }
+.choice strong { font-size: 1rem; }
+.choice span, .muted { color: #b6c8bf; }
+.small { font-size: .8rem; line-height: 1.4; }
+.file-button { display: inline-flex; align-items: center; }
+.file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.gamebar { padding: .9rem 1rem; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.gamebar .muted { margin-top: .3rem; font-size: .83rem; }
+.game-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.layout { display: grid; grid-template-columns: minmax(230px, 280px) minmax(0, 1fr) minmax(340px, 430px); gap: .8rem; align-items: start; }
+.force-panel { min-width: 0; max-height: 82vh; overflow-y: auto; }
+.force-panel .unit-list { grid-template-columns: 1fr; }
+.force-panel .unit-row strong { margin-top: .2rem; }
+.force-panel .squad-tabs { position: sticky; top: 0; z-index: 4; padding: .25rem 0; background: #182725; }
+.board-card, .side-panel { padding: 1rem; min-width: 0; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: .65rem; }
+.badge { border: 1px solid #61776d; padding: .3rem .55rem; border-radius: 20px; font-size: .72rem; color: #c3d1c7; }
+.board-scroll { overflow: auto; margin: .5rem 0; background: #0e1919; border-radius: 6px; }
+.board-toolbar, .board-overlays { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.board-toolbar { margin: .35rem 0; }
+.board-toolbar button { padding: .35rem .5rem; font-size: .72rem; }
+.board-overlays { margin: .25rem 0 .45rem; font-size: .72rem; color: #c1d0c7; }
+.board-overlays label { display: inline-flex; align-items: center; gap: .25rem; }
+#board { display: block; min-width: 680px; width: 100%; max-height: 76vh; aspect-ratio: 16 / 10; }
+.hex { cursor: pointer; stroke: #556660; stroke-width: 1; }
+.hex:hover { stroke: #fff0c1; stroke-width: 2; }
+.hex.selected { stroke: #ffe6a1; stroke-width: 3; }
+.hex.legal { stroke: #b3e483; stroke-width: 2; }
+.hex.ranged-target { stroke: #70d4ff; stroke-width: 3; stroke-dasharray: 4 2; }
+.hex.ranged-selected { stroke: #ffdb59; stroke-width: 5; stroke-dasharray: none; }
+.hex.ranged-shooter-origin { stroke: #a7ffcf; stroke-width: 4; }
+.hex.combat-ready { stroke: #e66e64; stroke-width: 3; }
+.hex.drop-line { stroke: #70d4ff; stroke-width: 3; stroke-dasharray: 5 3; }
+.hex.drop-drift { fill: #8a8ac0; stroke: #d8d7ff; stroke-width: 2; }
+.savanna { fill: #778461; background: #778461; }
+.rough { fill: #586258; background: #586258; }
+.barren { fill: #a38c64; background: #a38c64; }
+.city { fill: #a9a69a; background: #a9a69a; }
+.road-line { stroke: #c2aa81; stroke-width: 4; pointer-events: none; }
+.terrain-detail { pointer-events: none; }
+.terrain-detail.city-building { fill: #d4d0c2; stroke: #68685f; stroke-width: .7; }
+.terrain-detail.city-window { fill: #5d625d; }
+.terrain-detail.rock { fill: #898f82; stroke: #3e463d; stroke-width: .7; }
+#hex-inspector { height: 180px; overflow-y: auto; margin-bottom: .75rem; padding: .65rem .75rem; background: #223b34; border: 1px solid #597469; border-radius: 6px; font-size: .82rem; line-height: 1.45; }
+.hex-inspector :is(h4, p) { line-height: 1.2; }
+.hex-inspector h4 { margin: 0 0 .35rem; }
+.hex-inspector p { margin: .18rem 0; }
+.hex-inspector ul { margin: .25rem 0 .35rem; padding-left: 1.1rem; }
+.hex-inspector li { margin: .12rem 0; }
+.unit-button.hex-inspected { border-style: dashed; border-color: #e5c26f; box-shadow: inset 0 0 0 1px #e5c26f55; }
+.counter { pointer-events: none; }
+.counter text { fill: #fff; font-size: 9px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.counter rect { stroke: #f2e7c8; stroke-width: .8; }
+.counter rect.selected-counter { filter: drop-shadow(0 0 5px #fff2a6); animation: selected-pulse 1.1s ease-in-out infinite alternate; }
+.counter rect.ranged-shooter-counter { fill: none; stroke: #a7ffcf; stroke-width: 2; filter: drop-shadow(0 0 4px #a7ffcf); pointer-events: none; }
+@keyframes selected-pulse { from { stroke-width: 2.4; } to { stroke-width: 4; } }
+.check-row.ranged-shooter { background: #263d35; border-left: 4px solid #a7ffcf; }
+.swatch.ranged-shooter { border: 3px solid #a7ffcf; background: transparent; }
+.swatch.ranged-range { border: 2px dashed #70d4ff; background: transparent; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem .8rem; color: #c1d0c7; font-size: .7rem; }
+.legend span { display: inline-flex; gap: .3rem; align-items: center; }
+.swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; }
+.swatch.road { background: #c2aa81; }.swatch.legal { border: 2px solid #b3e483; }
+.side-panel { max-height: 82vh; overflow-y: auto; }
+.panel-intro { color: #c5d3ca; font-size: .83rem; line-height: 1.4; margin-bottom: .7rem; }
+.unit-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin: .6rem 0; }
+.unit-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; min-width: 0; }
+.unit-row strong { flex-basis: 100%; min-width: 0; font-size: .78rem; }
+.unit-mini { width: 100%; min-width: 0; overflow-wrap: anywhere; padding: .35rem .45rem; font-size: .76rem; }
+.status-ready { border-left: 3px solid #78a56c; }
+.status-moved { border-left: 3px dotted #87aeb2; }
+.status-stunned { border-left: 3px solid #d7bb55; }
+.status-heavy { border-left: 3px solid #d1874e; }
+.status-wounded { border-left: 3px solid #d36b73; }
+.status-killed { border-left: 3px solid #777; opacity: .72; }
+.unit-mini.active { border-color: #eecb83; background: #4a4937; }
+.unit-button { text-align: left; display: flex; justify-content: space-between; gap: .4rem; padding: .45rem .55rem; font-size: .8rem; }
+.unit-button.active { border-color: #eecb83; background: #4a4937; }
+.unit-button small { color: #bbccc2; }
+.unit-button > span { display: grid; gap: .2rem; }
+.unit-details { padding: .7rem; margin: .6rem 0; background: #223b34; border: 1px solid #597469; border-radius: 6px; font-size: .85rem; line-height: 1.5; }
+.combat-preview { padding: .45rem .55rem; margin: .45rem 0; background: #223b34; border: 1px solid #597469; border-radius: 6px; font-size: .78rem; line-height: 1.35; }
+.combat-preview h4 { margin: 0 0 .25rem; font-size: .82rem; }
+.combat-preview p { margin: .12rem 0; }
+.combat-preview table { margin-top: .25rem; }
+.combat-preview table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+.combat-preview th, .combat-preview td { text-align: left; padding: .2rem .3rem; border-bottom: 1px solid #4a6359; }
+dialog { color: #e7ece8; background: #182725; border: 1px solid #6d897c; border-radius: 10px; max-width: 680px; max-height: 85vh; padding: 1.5rem; line-height: 1.5; }
+dialog::backdrop { background: #081211d9; }
+dialog h3 { margin-top: 1rem; color: #dcba7e; }
+dialog p { margin: .5rem 0; }
+.panel-buttons { display: flex; gap: .4rem; flex-wrap: wrap; margin: .7rem 0; }
+.panel-buttons button { font-size: .8rem; }
+.drop-directions { align-items: center; }
+.drop-arrow { width: 44px; height: 44px; min-width: 44px; padding: 0; font-size: 1.25rem; line-height: 1; }
+.dropped-squad { opacity: .55; text-decoration: line-through; }
+.drop-arrow.primary { background: #d7a657; color: #17211d; }
+.check-row { display: flex; align-items: start; gap: .5rem; padding: .4rem; border-bottom: 1px solid #334b43; font-size: .85rem; }
+.check-row input { margin-top: .2rem; }
+.ranged-hex { cursor: pointer; }
+.ranged-hex > span { display: grid; gap: .18rem; }
+.ranged-hex:has(:checked) { background: #403825; outline: 1px solid #ffdb59; }
+.friendly-fire { color: #ffb58d; font-weight: 700; }
+.subheading { font-size: .77rem; text-transform: uppercase; color: #d7b779; margin: .9rem 0 .4rem; letter-spacing: .06em; }
+.error { background: #532c2c; border: 1px solid #b87067; color: #ffe3dc; padding: .7rem; margin: .6rem 0; border-radius: 5px; }
+.combat-result { background: #274137; color: #d9e8d9; padding: .6rem .8rem; margin: .6rem 0; border-radius: 5px; font-size: .85rem; }
+.log-card { padding: .8rem 1rem; margin-top: .8rem; font-size: .85rem; }
+.log-card summary { cursor: pointer; font-weight: 700; }
+.log-card ol { color: #c5d3ca; padding-left: 1.3rem; }
+.overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: #0a1212; }
+.handoff-card { max-width: 450px; text-align: center; }
+.handoff-card p:not(.eyebrow) { margin: 1rem 0; color: #c2d0c6; }
+.unit-status-row { min-height: 38px; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-top: .8rem; padding: .45rem .65rem; background: #182725; border: 1px solid #3a514b; border-radius: 6px; font-size: .78rem; }
+.status-token { padding: .18rem .35rem; border: 1px solid #60756d; border-radius: 4px; }
+.status-token.status-moved { border-style: dotted; }
+.status-token.status-stunned, .status-token.status-heavy, .status-token.status-wounded, .status-token.status-killed { border-color: #d66a61; }
+.winner-result { color: #f1d18b; border: 2px solid #d7b779; background: #403825; border-radius: 6px; padding: .65rem; margin-bottom: .65rem; }
+.score-card { margin-bottom: .65rem; border: 1px solid #425956; border-radius: 6px; overflow: hidden; background: #12201f; font-variant-numeric: tabular-nums; }
+.score-card h4 { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: .4rem .7rem; font-size: .9rem; color: #fff; }
+.score-card.terran h4 { background: #315c7c; }
+.score-card.humanoid h4 { background: #873f38; }
+.score-card strong { font-size: 1.05rem; }
+.score-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); margin: .5rem 0; text-align: center; }
+.score-breakdown div { display: flex; flex-direction: column; justify-content: space-between; gap: .15rem; padding: 0 .2rem; }
+.score-breakdown div + div { border-left: 1px solid #425956; }
+.score-breakdown dt { font-size: .75rem; color: #bbccc2; }
+.score-breakdown dd { margin: 0; font-size: .9rem; font-weight: 700; }
+@media (min-width: 901px) and (min-aspect-ratio: 16/10) { main { padding-left: 1.25rem; padding-right: 1.25rem; } #board { max-height: calc(100vh - 205px); } }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; }.force-panel { max-height: 240px; }.side-panel { max-height: none; }.gamebar { align-items: start; flex-direction: column; } }
+@media (max-width: 500px) { .header-subtitle { display: none; }.game-actions button, .game-actions .file-button { font-size: .8rem; } }
+
+.counter .stack-glyph { fill: #fff; font-size: 7px; text-anchor: start; }
+.counter .concealment-glyph { fill: #f4d9a0; font-size: 7px; text-anchor: middle; }
+.counter .stack-ready { fill: #eaf2ed; font-size: 5px; text-anchor: middle; pointer-events: none; }
+#board[data-ready-overlay="off"] .stack-ready { display: none; }
+#board[data-damage-overlay="off"] .damage-counter { stroke: #f2e7c8; stroke-width: .8; }
+#board[data-objectives-overlay="on"] .objective-marker { fill: #ffe39a; stroke: #5d4b20; stroke-width: .5; font-size: 12px; text-anchor: middle; pointer-events: none; }
+.counter .squad-marker { fill: #f6edd7; font-size: 5px; text-anchor: start; pointer-events: none; }
+.movement-preview { color: #e6c887; font-weight: 700; }
+.squad-tabs { display: flex; flex-wrap: wrap; gap: .25rem; margin: .35rem 0; }
+.squad-tab { padding: .35rem .45rem; font-size: .72rem; }
+.squad-tab.hex-present { outline: 2px solid #e5c26f; outline-offset: 1px; }
+.movement-controls .check-row { align-items: center; padding: .25rem .4rem; margin: 0; border: 1px solid #4a6360; border-radius: 6px; }
+.secondary-menu { position: relative; }
+.secondary-menu summary { cursor: pointer; padding: .55rem .7rem; border: 1px solid #4a6360; border-radius: 6px; background: #263d3d; }
+.menu-actions { position: absolute; right: 0; z-index: 30; display: grid; gap: .35rem; min-width: 180px; padding: .5rem; margin-top: .25rem; background: #182725; border: 1px solid #597469; border-radius: 6px; }
+.inspector-unit-button { display: block; width: 100%; margin: .2rem 0; padding: .28rem .35rem; font-size: .72rem; text-align: left; }
+
+@media (min-width: 901px) {
+  body:has(#game:not([hidden])) .masthead { min-height: 52px; padding: .45rem 1.25rem; }
+  body:has(#game:not([hidden])) .masthead h1 { font-size: 1.25rem; }
+  body:has(#game:not([hidden])) .masthead .eyebrow { display: none; }
+  body:has(#game:not([hidden])) main { padding: .55rem 1rem .7rem; }
+  body:has(#game:not([hidden])) .gamebar { padding: .55rem .75rem; }
+  body:has(#game:not([hidden])) .layout { height: calc(100vh - 230px); min-height: 430px; }
+  body:has(#game:not([hidden])) .force-panel { height: 100%; max-height: none; overflow-y: auto; }
+  body:has(#game:not([hidden])) .board-card { height: 100%; overflow: hidden; }
+  body:has(#game:not([hidden])) .board-scroll { height: calc(100% - 92px); overflow: hidden; display: grid; place-items: center; }
+  body:has(#game:not([hidden])) #board { min-width: 0; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+  body:has(#game:not([hidden])) .side-panel { height: 100%; max-height: none; overflow-y: auto; }
+  #panel:has(.movement-controls) .unit-details :is(h4, p) { margin: .1rem 0; }
+  .movement-controls ~ .unit-list { max-height: clamp(120px, 100vh - 600px, 440px); overflow-y: auto; }
+  .movement-controls ~ .squad-tabs + .unit-list .unit-row { grid-column: 1 / -1; }
+  .movement-controls ~ .squad-tabs + .unit-list .unit-mini { width: calc(50% - .125rem); }
+  body:has(#game:not([hidden])) .unit-status-row { margin-top: .3rem; min-height: 34px; padding-block: .2rem; }
+  .unit-status-row button { padding-block: .3rem; }
+  .combat-result { margin: .3rem 0; padding: .3rem .65rem; }
+  .swatch.terran { background: #315c7c; }
+  .swatch.humanoid { background: #873f38; }
+  .swatch.selected { border: 2px solid #ffe6a1; }
+  .swatch.moved { border: 2px dotted #d9e6ef; }
+  .swatch.damaged { background: #df6a61; }
+  .swatch.concealed { background: #f4d9a0; color: #17211d; }
+}
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div><p class="eyebrow">Offline tabletop adaptation</p><h1>Starship Troopers</h1></div>
+    <p class="header-subtitle"><span id="scenario-header">Scenario One</span></p>
+  </header>
+  <main>
+    <section id="welcome" class="welcome card">
+      <p class="eyebrow">Scenario selection</p>
+      <h2>Choose your mission</h2>
+      <p>Play against the computer or share this device with another player.</p>
+      <div class="notice"><strong>Provisional map.</strong> The original map photo is incomplete. This original map is a temporary substitute, not a reconstruction.</div>
+      <div class="choice-grid">
+        <button id="hotseat" class="choice"><strong>Hotseat</strong><span>Two players, one device</span></button>
+        <button id="pve-terran" class="choice"><strong>Play Terran</strong><span>Against computer Humanoids</span></button>
+        <button id="pve-humanoid" class="choice"><strong>Play Humanoid</strong><span>Against computer Terrans</span></button>
+      </div>
+      <label class="scenario-choice" for="scenario-select"><strong>Scenario</strong><select id="scenario-select"><option value="one">Scenario One - single squad drop</option><option value="three">Scenario Three - six squad drops</option></select></label>
+      <label class="file-button">Load saved game<input id="load-start" type="file" accept=".json,application/json"></label>
+      <p class="muted small">Local save files contain both sides' hidden information.</p>
+    </section>
+    <section id="game" hidden>
+      <div class="gamebar card">
+        <div><p class="eyebrow">Current operation</p><h2 id="status"></h2><p id="phase-help" class="muted"></p><span id="phase-progress" class="badge"></span></div>
+        <div class="game-actions">
+          <button id="next-phase" class="primary"></button>
+          <button id="undo-move">Undo move</button>
+          <button id="next-unit">Next unit</button>
+          <button id="save">Save</button>
+          <button id="rules-open">How to play</button>
+          <details class="secondary-menu"><summary>Menu</summary><div class="menu-actions">
+            <label class="file-button">Load<input id="load-game" type="file" accept=".json,application/json"></label>
+            <button id="new-game">New game</button>
+          </div></details>
+        </div>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div class="layout">
+        <aside id="force-panel" class="card force-panel">
+          <div class="section-heading"><div><p class="eyebrow">Force management</p><h3 id="force-panel-title">Roster</h3></div></div>
+          <div id="force-panel-content"></div>
+        </aside>
+        <section class="board-card card">
+          <div class="section-heading"><div><p class="eyebrow">Tactical display</p><h3>Battlefield</h3></div></div>
+          <p id="board-help" class="muted small"></p>
+          <div class="board-toolbar" aria-label="Battlefield view controls">
+            <button id="zoom-in" type="button" title="Zoom in at the map center">Zoom in</button>
+            <button id="zoom-out" type="button" title="Zoom out at the map center">Zoom out</button>
+            <button id="fit-battlefield" type="button" title="Fit the complete battlefield">Fit battlefield</button>
+            <button id="center-selected" type="button" title="Center the selected unit">Center selected unit</button>
+            <button id="return-view" type="button" title="Return to the previous battlefield view">Return to previous view</button>
+          </div>
+          <div class="board-overlays" aria-label="Optional battlefield overlays">
+            <label><input type="checkbox" id="overlay-ready" checked> Readiness</label>
+            <label><input type="checkbox" id="overlay-objectives"> Objectives</label>
+            <label><input type="checkbox" id="overlay-squads"> Squads</label>
+            <label><input type="checkbox" id="overlay-damage" checked> Damage</label>
+          </div>
+          <div class="board-scroll"><svg id="board" role="img" aria-label="Interactive hex map"></svg></div>
+          <p class="muted small">Counter count is not combat strength. Hover or focus a hex for terrain and contents.</p>
+          <div class="legend"><span><i class="swatch terran"></i>Terran</span><span><i class="swatch humanoid"></i>Humanoid</span><span><i class="swatch selected"></i>Selected</span><span><i class="swatch ranged-shooter"></i>Ranged shooter</span><span><i class="swatch ranged-range"></i>Ranged range/target</span><span><i class="swatch moved"></i>Moved</span><span><i class="swatch damaged"></i>Damage</span><span><i class="swatch concealed"></i>Concealed ?</span><span><i class="swatch legal"></i>Legal step</span></div>
+        </section>
+        <aside class="card side-panel">
+          <section id="hex-inspector" class="hex-inspector" aria-live="polite">
+            <h4>Hex inspection</h4>
+            <p class="muted small">Hover over or select a hex.</p>
+          </section>
+          <div class="section-heading"><div><p class="eyebrow">Command panel</p><h3 id="panel-title">Orders</h3></div></div>
+          <div id="panel"></div>
+        </aside>
+      </div>
+      <section id="unit-status-row" class="unit-status-row" aria-label="Unit status summary"></section>
+      <div id="combat-result" class="combat-result" role="status" hidden></div>
+      <dialog id="rules-dialog" aria-labelledby="rules-title">
+        <h2 id="rules-title">Scenario rules: how to play</h2>
+        <div id="rules-scenario-summary"></div>
+        <h3>Read your counters</h3>
+        <p>Attack is strength contributed when attacking; defense is strength when defending; move is the movement-point allowance. T1 means one Terran counter, not attack strength 1. Concealed enemy details stay hidden.</p>
+        <h3>Your turn</h3>
+        <p>Terrans act first, then Humanoids. Each side moves, then fights. Select a unit and click adjacent highlighted hexes. Changing units completes the previous unit's movement. Movement and attacks are optional.</p>
+        <h3>Close combat</h3>
+        <p>Opponents must share a hex. Select attackers and defenders, inspect the preview, then roll. Add attack strengths and compare with total defense; odds round down to a table column. An attack needs at least 1:3 odds. Each unit attacks or is attacked at most once per combat phase. Workers cannot initiate attacks.</p>
+        <p>City terrain subtracts 1 from the roll. Rough terrain subtracts 1 when Humanoids defend. A strongpoint protects up to four units: attack its entire garrison together at defense 9, separately from units outside it.</p>
+        <h3>Results</h3>
+        <p>Miss does nothing. Disruption and stun prevent movement and attacks during the affected unit's next segment, then expire. Light damage stuns. Heavy damage also permanently prevents close-combat attacks. Wounded or killed Terrans cannot move or attack again; their counters remain. Eliminated Humanoids are removed.</p>
+        <h3>Objectives</h3>
+        <p>Scenario One uses victory points; ties favor Humanoids. Scenario Three uses the objectives and casualty limit described above. A functional Terran can destroy an undefended installation by occupying its hex from the start through the end of the Terran segment.</p>
+        <p class="muted small">This is a high-level guide to the basic scenario. The MVP uses a provisional map and the printed attack table rather than the conflicting example.</p>
+        <form method="dialog"><button class="primary">Close guide</button></form>
+      </dialog>
+      <section class="card log-card"><details><summary>Combat log</summary><ol id="log"></ol></details></section>
+    </section>
+  </main>
+  <div id="handoff" class="overlay" hidden>
+    <div class="handoff-card"><p class="eyebrow">Private handoff</p><h2 id="handoff-title"></h2><p>Pass the device to this player before continuing.</p><button id="continue" class="primary">Ready</button></div>
+  </div>
+  <script>(function (root) {
+  'use strict';
+
+  const WIDTH = 14;
+  const HEIGHT = 14;
+  const DIRECTIONS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+  const TYPES = {
+    command: { side: 'terran', attack: 2, defense: 6, move: 10, label: 'Command' },
+    marauder: { side: 'terran', attack: 4, defense: 6, move: 6, label: 'Marauder' },
+    scout: { side: 'terran', attack: 2, defense: 3, move: 10, label: 'Scout' },
+    warrior: { side: 'humanoid', attack: 2, defense: 3, move: 2, label: 'Warrior' },
+    worker: { side: 'humanoid', attack: 0, defense: 1, move: 2, label: 'Worker' },
+    decoy: { side: 'humanoid', move: 2, label: 'Decoy' },
+    fort: { side: 'humanoid', label: 'Strongpoint' },
+    power: { side: 'humanoid', points: 5, label: 'Power source' },
+    comm: { side: 'humanoid', points: 7, label: 'Communications' },
+    water: { side: 'humanoid', points: 15, label: 'Water supply' },
+    heavyBeam: { side: 'humanoid', attack: 9, defense: 3, move: 2, range: 6, ranged: true, label: 'Heavy beam weapon' },
+    heavyMissile: { side: 'humanoid', attack: 12, defense: 3, move: 2, range: 10, ranged: true, label: 'Heavy missile weapon' },
+  };
+  const INSTALLATIONS = ['power', 'comm', 'water'];
+  const MOBILE = ['command', 'marauder', 'scout', 'warrior', 'worker', 'decoy', 'heavyBeam', 'heavyMissile'];
+  const COMBATANTS = ['command', 'marauder', 'scout', 'warrior', 'worker', 'heavyBeam', 'heavyMissile'];
+  const TERRAN_TABLE = [
+    'MMMMM MDD', 'MMMMMDDD', 'MMM MDDDE', 'MMMD DDEE',
+    'MMDD EEEE', 'MMD EEEEE', 'DD EEEEEE', 'DE EEEEEE',
+  ].map(row => row.replaceAll(' ', '').split(''));
+  const ALIEN_TABLE = [
+    'MMMMMMSL', 'MMMMMSLH', 'MMMM SLHH',
+    'MMMSL HWW', 'MMSL HHWK', 'MSLHHWKK', 'SLHWWKKK', 'LH WKKKKK',
+  ].map(row => row.replaceAll(' ', '').split(''));
+  const COLUMNS = [1 / 3, 1 / 2, 1, 2, 3, 4, 5, 6];
+  const ARACHNID_RULES = Object.freeze({
+    provisionalMap: Object.freeze({ width: WIDTH * 2, height: HEIGHT * 2 }),
+    complexSize: 7,
+    combatBrainsPerComplex: 5,
+    primaryLength: 10,
+    secondaryLengths: Object.freeze([5, 3]),
+  });
+  const SCENARIOS = {
+    one: { id: 'one', label: 'Scenario One', turnLimit: 12, entry: 'drop', surfaceWarfare: true, ranged: true,
+      setupLabel: 'Humanoid setup near the city; Terran Squad A drops on turn one.',
+      victoryLabel: 'Standard Scenario One installation, warrior and worker scoring.' },
+    three: { id: 'three', label: 'Scenario Three', turnLimit: 12, entry: 'drop', surfaceWarfare: true, ranged: true,
+      setupLabel: 'Humanoid surface setup; Terrans drop in eligible non-rough hexes during turn one.',
+      victoryLabel: 'Terrans win by destroying every installation or clearing all city and spaceport hexes at the end of turn 12. Humanoids win at 25 Terran casualties (heavy, wounded or killed) or if neither objective is met.' },
+  };
+
+  function fail(message) { throw new Error(message); }
+  function at(unit, q, r) { return unit.alive && unit.q === q && unit.r === r; }
+  function sameHex(a, b) { return a.q === b.q && a.r === b.r; }
+  function inside(q, r) { return Number.isInteger(q) && Number.isInteger(r) && q >= 0 && q < WIDTH && r >= 0 && r < HEIGHT; }
+  function distance(a, b) {
+    const dq = a.q - b.q, dr = a.r - b.r;
+    return (Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr)) / 2;
+  }
+  function terrain(q, r) {
+    if ((q === 6 && r === 3) || (q === 7 && r === 3) || (q === 6 && r === 4)) return 'city';
+    if ((q >= 1 && q <= 3 && r >= 3 && r <= 7) || (q >= 10 && r >= 5 && r <= 9)) return 'rough';
+    if ((q >= 9 && r <= 2) || (q <= 2 && r >= 10)) return 'barren';
+    return 'savanna';
+  }
+  function road(q, r) { return q === 6 || (r === 7 && q >= 3 && q <= 10); }
+  function key(q, r) { return `${q},${r}`; }
+  function insideMap(map, q, r) {
+    return Number.isInteger(q) && Number.isInteger(r) && q >= 0 && q < map.width && r >= 0 && r < map.height;
+  }
+  function copy(value) { return JSON.parse(JSON.stringify(value)); }
+  function createArachnidSetup(options = {}) {
+    const width = options.width ?? ARACHNID_RULES.provisionalMap.width;
+    const height = options.height ?? ARACHNID_RULES.provisionalMap.height;
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width <= WIDTH || height <= HEIGHT) {
+      fail('The provisional Arachnid map must be larger than the Humanoid map.');
+    }
+    return {
+      playable: false,
+      provisional: true,
+      map: { width, height, provisional: true },
+      complexes: [],
+      tunnels: [],
+      damagedTunnelHexes: [],
+      phase: null,
+      turn: null,
+      pendingRepairs: [],
+      listeningDevices: [],
+      listeningReports: [],
+      capabilities: { tunnelRepair: true, tunnelConstruction: true, hngUnrepairableWreckage: false },
+      engineers: [],
+      population: [],
+      activatedHng: [],
+      breaches: [],
+    };
+  }
+  function complexCells(id, origin, layout = 'circular', direction = 0, linearRoles = null) {
+    if (!origin || !Number.isInteger(origin.q) || !Number.isInteger(origin.r)) fail('Choose a valid complex origin.');
+    if (!Number.isInteger(direction) || direction < 0 || direction >= DIRECTIONS.length) fail('Choose a hex direction.');
+    const cells = [];
+    if (layout === 'circular') {
+      cells.push({ id: `${id}:queen`, role: 'queen', q: origin.q, r: origin.r });
+      cells.push({
+        id: `${id}:master`, role: 'masterBrain',
+        q: origin.q + DIRECTIONS[direction][0], r: origin.r + DIRECTIONS[direction][1],
+      });
+      for (let offset = 1; offset <= 5; offset++) {
+        const [dq, dr] = DIRECTIONS[(direction + offset) % DIRECTIONS.length];
+        cells.push({ id: `${id}:brain-${offset}`, role: 'combatBrain', q: origin.q + dq, r: origin.r + dr });
+      }
+    } else if (layout === 'linear') {
+      const roles = linearRoles || [
+        'combatBrain', 'combatBrain', 'combatBrain', 'combatBrain',
+        'queen', 'masterBrain', 'combatBrain',
+      ];
+      const counts = roles.reduce((result, role) => {
+        result[role] = (result[role] || 0) + 1;
+        return result;
+      }, {});
+      if (roles.length !== ARACHNID_RULES.complexSize || counts.queen !== 1 ||
+          counts.masterBrain !== 1 || counts.combatBrain !== ARACHNID_RULES.combatBrainsPerComplex) {
+        fail('A linear complex needs one Queen, one Master Brain and five Combat Brains in any order.');
+      }
+      const [dq, dr] = DIRECTIONS[direction];
+      roles.forEach((role, i) => cells.push({
+        id: role === 'queen' ? `${id}:queen` : role === 'masterBrain' ? `${id}:master` : `${id}:brain-${i + 1}`,
+        role, q: origin.q + dq * i, r: origin.r + dr * i,
+      }));
+    } else {
+      fail('A complex must be circular or linear.');
+    }
+    return cells.map(cell => ({ ...cell, complexId: id }));
+  }
+  function arachnidCell(setup, id) {
+    for (const complex of setup.complexes) {
+      const found = complex.cells.find(cell => cell.id === id);
+      if (found) return found;
+    }
+    fail('That Arachnid cell does not exist.');
+  }
+  function placeArachnidComplex(setup, id, origin, layout = 'circular', direction = 0, linearRoles = null) {
+    if (!id || setup.complexes.some(complex => complex.id === id)) fail('Choose a unique complex identifier.');
+    const cells = complexCells(id, origin, layout, direction, linearRoles);
+    if (cells.some(cell => !insideMap(setup.map, cell.q, cell.r))) fail('The complex is outside the Arachnid map.');
+    const occupied = new Set(setup.complexes.flatMap(complex => complex.cells.map(cell => key(cell.q, cell.r))));
+    if (cells.some(cell => occupied.has(key(cell.q, cell.r)))) fail('Arachnid complexes cannot overlap.');
+    if (cells.some(cell => setup.tunnels.some(tunnel => tunnel.path.some(hex => sameHex(cell, hex))))) {
+      fail('An Arachnid complex cannot be placed on an existing tunnel.');
+    }
+    const complex = { id, layout, origin: { ...origin }, direction, cells };
+    setup.complexes.push(complex);
+    return complex;
+  }
+  function hexStep(from, to) {
+    const dq = to.q - from.q, dr = to.r - from.r;
+    let step = null, steps = null;
+    for (const candidate of DIRECTIONS) {
+      if (!candidate[0] && !candidate[1]) continue;
+      if (dq * candidate[1] === dr * candidate[0] &&
+          Math.sign(dq) === Math.sign(candidate[0]) && Math.sign(dr) === Math.sign(candidate[1])) {
+        const divisor = candidate[0] ? dq / candidate[0] : dr / candidate[1];
+        if (Number.isInteger(divisor) && divisor > 0) { step = candidate; steps = divisor; break; }
+      }
+      if (!dq && candidate[0] === 0 && dr / candidate[1] > 0 && Number.isInteger(dr / candidate[1])) {
+        step = candidate; steps = dr / candidate[1]; break;
+      }
+      if (!dr && candidate[1] === 0 && dq / candidate[0] > 0 && Number.isInteger(dq / candidate[0])) {
+        step = candidate; steps = dq / candidate[0]; break;
+      }
+    }
+    if (!step) fail('Tunnel segments must follow one straight hex row.');
+    return Array.from({ length: steps }, (_, i) => ({
+      q: from.q + step[0] * (i + 1), r: from.r + step[1] * (i + 1),
+    }));
+  }
+  function tunnelPath(from, to) {
+    const path = [{ q: from.q, r: from.r }, ...hexStep(from, to)];
+    return path;
+  }
+  function combatBrainOwner(setup, brainId) {
+    const brain = arachnidCell(setup, brainId);
+    if (brain.role !== 'combatBrain') fail('Only a Combat Brain cell owns a tunnel system.');
+    return brain.complexId;
+  }
+  function assertTunnelPlacement(setup, ownerBrainId, path) {
+    if (path.some(hex => !insideMap(setup.map, hex.q, hex.r))) fail('The tunnel leaves the Arachnid map.');
+    const otherCell = setup.complexes.flatMap(complex => complex.cells).find(cell =>
+      cell.id !== ownerBrainId && path.some(hex => sameHex(cell, hex)));
+    if (otherCell) fail('A tunnel cannot pass through another complex cell.');
+    const pathKeys = new Set(path.map(hex => key(hex.q, hex.r)));
+    const collision = setup.tunnels.find(tunnel => tunnel.ownerBrainId !== ownerBrainId &&
+      tunnel.path.some(hex => pathKeys.has(key(hex.q, hex.r))));
+    if (collision) fail('Tunnel systems belonging to different Combat Brain cells cannot intersect.');
+  }
+  function addPrimaryTunnel(setup, brainId, end) {
+    combatBrainOwner(setup, brainId);
+    if (setup.tunnels.some(tunnel => tunnel.ownerBrainId === brainId && tunnel.kind === 'primary')) {
+      fail('A Combat Brain cell has exactly one primary tunnel segment.');
+    }
+    const brain = arachnidCell(setup, brainId);
+    const path = tunnelPath(brain, end);
+    if (path.length - 1 !== ARACHNID_RULES.primaryLength) {
+      fail('A primary tunnel segment must be ten hexes long.');
+    }
+    assertTunnelPlacement(setup, brainId, path);
+    const tunnel = {
+      id: `${brainId}:primary`, kind: 'primary', ownerBrainId: brainId,
+      complexId: brain.complexId, path,
+    };
+    setup.tunnels.push(tunnel);
+    return tunnel;
+  }
+  function addSecondaryTunnel(setup, brainId, start, end) {
+    combatBrainOwner(setup, brainId);
+    const owned = setup.tunnels.filter(tunnel => tunnel.ownerBrainId === brainId);
+    const primary = owned.find(tunnel => tunnel.kind === 'primary');
+    if (!primary) fail('Add the primary tunnel segment before secondary segments.');
+    const secondary = owned.filter(tunnel => tunnel.kind === 'secondary');
+    const path = tunnelPath(start, end);
+    const length = path.length;
+    if (!ARACHNID_RULES.secondaryLengths.includes(length)) {
+      fail('Secondary tunnel segments must be either five or three hexes long.');
+    }
+    const brain = arachnidCell(setup, brainId);
+    if (path.some(hex => sameHex(hex, brain))) {
+      fail('Secondary tunnel segments cannot connect directly to the parent Combat Brain.');
+    }
+    const countAtLength = secondary.filter(tunnel => tunnel.length === length).length;
+    if ((length === 5 && countAtLength >= 1) || (length === 3 && countAtLength >= 2)) {
+      fail('A system permits one five-hex and up to two three-hex secondary segments.');
+    }
+    const ownedHexes = new Set(owned.flatMap(tunnel => tunnel.path.map(hex => key(hex.q, hex.r))));
+    if (!path.some(hex => ownedHexes.has(key(hex.q, hex.r)))) {
+      fail('A secondary tunnel must intersect its Combat Brain tunnel system.');
+    }
+    assertTunnelPlacement(setup, brainId, path);
+    const tunnel = {
+      id: `${brainId}:secondary-${secondary.length + 1}`, kind: 'secondary',
+      ownerBrainId: brainId, complexId: arachnidCell(setup, brainId).complexId, length, path,
+    };
+    setup.tunnels.push(tunnel);
+    return tunnel;
+  }
+  function setupArachnidEngineer(setup, id, brainId, position) {
+    const brain = arachnidCell(setup, brainId);
+    if (brain.role !== 'combatBrain') fail('An Engineer must be assigned to a Combat Brain cell.');
+    if (brain.destroyed) fail('A destroyed Combat Brain cannot receive an Engineer.');
+    if (!id || setup.engineers.some(engineer => engineer.id === id) ||
+        setup.population.some(unit => unit.id === id)) fail('Choose a unique Arachnid unit identifier.');
+    if (setup.engineers.some(engineer => engineer.brainId === brainId)) {
+      fail('A Combat Brain may be assigned at most one Engineer.');
+    }
+    if (!position || !reachableArachnidTunnelHexes(setup, brainId).some(hex => sameHex(hex, position))) {
+      fail('An Engineer must start on an intact connected tunnel hex.');
+    }
+    const engineer = {
+      id, type: 'engineer', brainId, complexId: brain.complexId,
+      q: position.q, r: position.r, underground: true, alive: true,
+      specialAction: null, specialActionTurn: null,
+    };
+    setup.engineers.push(engineer);
+    return engineer;
+  }
+  function addArachnidPopulation(setup, brainId, force = {}) {
+    const brain = arachnidCell(setup, brainId);
+    if (brain.role !== 'combatBrain') fail('Population may be assigned only to a Combat Brain.');
+    if (brain.destroyed) fail('Destroyed Combat Brains cannot receive population.');
+    const allowed = ['warrior', 'worker', 'heavyWeapon'];
+    if (Object.keys(force).some(type => !allowed.includes(type))) fail('Unknown Arachnid population type.');
+    for (const type of allowed) {
+      if (force[type] !== undefined && (!Number.isInteger(force[type]) || force[type] < 0)) {
+        fail('Arachnid population counts must be non-negative integers.');
+      }
+    }
+    const planned = [];
+    for (const type of allowed) {
+      const sameType = setup.population.filter(unit => unit.brainId === brainId && unit.type === type).length;
+      for (let index = 0; index < (force[type] || 0); index++) {
+        const id = `${brainId}:${type}:${sameType + index + 1}`;
+        if (setup.engineers.some(engineer => engineer.id === id) ||
+            setup.population.some(unit => unit.id === id)) {
+          fail('Arachnid population and Engineer identifiers must be unique.');
+        }
+        planned.push({
+          id, type, side: 'arachnid',
+          brainId, complexId: brain.complexId, alive: true, damage: null, stunned: false,
+          location: 'brain', underground: true, q: brain.q, r: brain.r,
+        });
+      }
+    }
+    const added = planned;
+    setup.population.push(...added);
+    return added.map(copy);
+  }
+  function resolveCombatBrainDestruction(setup, brainId) {
+    const brain = arachnidCell(setup, brainId);
+    if (brain.role !== 'combatBrain') fail('Only a Combat Brain may be resolved as destroyed here.');
+    const firstResolution = brain.destroyed !== true;
+    brain.destroyed = true;
+    const destroyedTypes = ['warrior', 'worker', 'heavyWeapon'];
+    const newlyKilled = [];
+    for (const unit of setup.population.filter(item =>
+      item.brainId === brainId && destroyedTypes.includes(item.type) && item.alive)) {
+      unit.alive = false;
+      newlyKilled.push(unit.id);
+    }
+    return {
+      brainId,
+      firstResolution,
+      destroyedPopulation: newlyKilled,
+    };
+  }
+  function resolveActivatedHng(setup, hex) {
+    if (!insideMap(setup.map, hex.q, hex.r)) fail('Choose an on-map HNG activation hex.');
+    const primary = setup.tunnels.find(tunnel => tunnel.kind === 'primary' &&
+      tunnel.intact !== false && tunnel.path[1] && sameHex(tunnel.path[1], hex) &&
+      distance(arachnidCell(setup, tunnel.ownerBrainId), hex) === 1);
+    const tunnelOwners = setup.tunnels.filter(tunnel =>
+      tunnel.ownerBrainId && intactTunnelHexes(tunnel).some(candidate => sameHex(candidate, hex)))
+      .map(tunnel => tunnel.ownerBrainId);
+    if (!tunnelOwners.length || isArachnidTunnelHexDestroyed(setup, hex)) {
+      fail('HNG effects require a valid intact tunnel hex.');
+    }
+    if (setup.activatedHng.some(record => sameHex(record, hex))) {
+      return { q: hex.q, r: hex.r, firstActivation: false, killed: [], brainDestroyed: null };
+    }
+    setup.activatedHng.push({ q: hex.q, r: hex.r });
+    const killed = [];
+    for (const engineer of setup.engineers.filter(item =>
+      item.alive && item.underground && sameHex(item, hex))) {
+      engineer.alive = false;
+      killed.push(engineer.id);
+    }
+    for (const unit of setup.population.filter(item =>
+      item.alive && item.location === 'tunnel' && ['warrior', 'worker'].includes(item.type) &&
+      sameHex(item, hex))) {
+      unit.alive = false;
+      killed.push(unit.id);
+    }
+    let brainDestroyed = null;
+    if (primary && !isArachnidTunnelHexDestroyed(setup, hex)) {
+      const result = resolveCombatBrainDestruction(setup, primary.ownerBrainId);
+      if (result.firstResolution) {
+        brainDestroyed = primary.ownerBrainId;
+        killed.push(...result.destroyedPopulation);
+      }
+      for (const ownedEngineer of setup.engineers.filter(item =>
+        item.brainId === primary.ownerBrainId && item.alive)) {
+        ownedEngineer.alive = false;
+        if (!killed.includes(ownedEngineer.id)) killed.push(ownedEngineer.id);
+      }
+    }
+    return { q: hex.q, r: hex.r, firstActivation: true, killed: [...new Set(killed)], brainDestroyed };
+  }
+  function beginArachnidSpecialFunctionPhase(setup, turn) {
+    if (!Number.isInteger(turn) || turn < 1) fail('Arachnid special phases require an explicit positive turn.');
+    if (setup.phase === 'arachnid-special') fail('The Arachnid special function phase is already active.');
+    if (setup.turn !== null && turn <= setup.turn) {
+      fail('An Arachnid special function phase cannot repeat or move backwards in turn order.');
+    }
+    setup.turn = turn;
+    setup.phase = 'arachnid-special';
+    for (const engineer of setup.engineers) {
+      if (engineer.specialActionTurn !== turn) {
+        engineer.specialActionTurn = turn;
+        engineer.specialAction = null;
+        engineer.specialActions = [];
+      }
+      engineer.specialPhaseStart = { q: engineer.q, r: engineer.r };
+    }
+    return { turn, phase: setup.phase };
+  }
+  function activeArachnidSpecialFunctionPhase(setup) {
+    if (setup.phase !== 'arachnid-special' || !Number.isInteger(setup.turn)) {
+      fail('This action requires the active Arachnid special function phase.');
+    }
+  }
+  function reserveEngineerSpecialAction(setup, engineer, action) {
+    activeArachnidSpecialFunctionPhase(setup);
+    if (engineer.specialActionTurn !== setup.turn) {
+      engineer.specialActionTurn = setup.turn;
+      engineer.specialAction = null;
+    }
+    const actions = engineer.specialActions || (engineer.specialAction ? [engineer.specialAction] : []);
+    if (action === 'repair' && actions.length) {
+      fail('An Engineer cannot perform another special function action in this phase.');
+    }
+    if (actions.includes('repair')) {
+      fail('An Engineer cannot perform another special function action in this phase.');
+    }
+    if (action === 'construction' && actions.includes('construction')) {
+      fail('An Engineer may construct at most one tunnel segment in a special phase.');
+    }
+    engineer.specialActions = [...actions, action];
+    engineer.specialAction = action;
+  }
+  function intactTunnelHexes(tunnel) {
+    if (tunnel.intact === false) return [];
+    return tunnel.kind === 'primary' ? tunnel.path.slice(1) : [...tunnel.path];
+  }
+  function isArachnidTunnelHexDestroyed(setup, hex) {
+    return (setup.damagedTunnelHexes || []).some(damaged => sameHex(damaged, hex));
+  }
+  function intactTunnelNetworkHexes(setup, ownerBrainId = null) {
+    const seen = new Map();
+    for (const tunnel of setup.tunnels.filter(item =>
+      item.intact !== false && (!ownerBrainId || item.ownerBrainId === ownerBrainId))) {
+      for (const hex of intactTunnelHexes(tunnel)) {
+        if (!isArachnidTunnelHexDestroyed(setup, hex)) seen.set(key(hex.q, hex.r), hex);
+      }
+    }
+    return [...seen.values()];
+  }
+  function groundListeningDistance(setup, origin) {
+    if (!origin || !insideMap(setup.map, origin.q, origin.r)) {
+      fail('Ground Listening requires a valid on-map origin.');
+    }
+    const nearest = intactTunnelNetworkHexes(setup)
+      .map(hex => distance(origin, hex))
+      .filter(range => range <= 4)
+      .reduce((minimum, range) => Math.min(minimum, range), Infinity);
+    return Number.isFinite(nearest) ? { detected: true, distance: nearest } : { detected: false };
+  }
+  function activateGroundListeningDevice(setup, unit, turn, authorization) {
+    if (!authorization || authorization.unitId !== unit?.id || authorization.turn !== turn ||
+        authorization.allowed !== true) {
+      fail('Ground Listening activation requires explicit unit and turn authorization.');
+    }
+    if (!Number.isInteger(turn) || turn < 1) fail('Ground Listening activation requires an explicit turn.');
+    if (setup.turn !== null && turn <= setup.turn) {
+      fail('Ground Listening cannot be activated during or after the Arachnid special phase for that turn.');
+    }
+    if (!unit || unit.side !== 'terran' || !['command', 'marauder', 'scout'].includes(unit.type) ||
+        !functional(unit) || unit.hasListeningDevice !== true ||
+        !insideMap(setup.map, unit.q, unit.r)) {
+      fail('Only a functional on-map Mobile Infantry unit carrying one Listening Device may activate it.');
+    }
+    if ((setup.listeningDevices || []).some(device =>
+      device.unitId === unit.id && device.turn === turn && device.active)) {
+      fail('A Listening Device may be activated only once per unit per turn.');
+    }
+    const device = {
+      id: `${unit.id}:ld:${turn}:${setup.listeningDevices.length}`,
+      unitId: unit.id, q: unit.q, r: unit.r, turn, active: true,
+    };
+    setup.listeningDevices.push(device);
+    return { ...groundListeningDistance(setup, device), deviceId: device.id, turn };
+  }
+  function groundListeningChangeReports(setup, turn) {
+    if (setup.phase !== null || setup.turn !== turn) {
+      fail('Ground Listening monitoring reports are generated only by phase completion.');
+    }
+    const changes = [];
+    for (const repair of setup.pendingRepairs.filter(item =>
+      item.turn === turn && item.phase === 'completed')) {
+      changes.push({ kind: 'repair', hexes: [{ q: repair.q, r: repair.r }] });
+    }
+    for (const tunnel of setup.tunnels.filter(item =>
+      item.kind === 'constructed' && item.constructedTurn === turn)) {
+      const newHexes = (tunnel.newHexes || tunnel.path.slice(1));
+      changes.push({ kind: 'construction', id: tunnel.id, hexes: newHexes });
+    }
+    for (const device of setup.listeningDevices.filter(item => item.active && item.turn === turn)) {
+      for (const change of changes) {
+        const nearest = change.hexes.map(hex => distance(device, hex)).reduce(
+          (minimum, range) => Math.min(minimum, range), Infinity
+        );
+        if (nearest > 4) continue;
+        const report = {
+          deviceId: device.id, turn, kind: change.kind, detected: true, distance: nearest,
+          changeId: change.id || `${change.kind}:${change.hexes.map(hex => key(hex.q, hex.r)).join('|')}`,
+        };
+        if (!setup.listeningReports.some(existing =>
+          existing.deviceId === report.deviceId && existing.turn === report.turn &&
+          existing.changeId === report.changeId)) {
+          setup.listeningReports.push(report);
+        }
+      }
+    }
+    return setup.listeningReports.filter(report => report.turn === turn).map(report => {
+      const { changeId, ...publicReport } = report;
+      return publicReport;
+    });
+  }
+  function addTunnelEdges(neighbors, tunnel, destroyed) {
+    const hexes = intactTunnelHexes(tunnel).filter(hex => !destroyed(hex));
+    for (const hex of hexes) {
+      const hexKey = key(hex.q, hex.r);
+      if (!neighbors.has(hexKey)) neighbors.set(hexKey, new Set());
+    }
+    for (let i = 1; i < hexes.length; i++) {
+      if (distance(hexes[i - 1], hexes[i]) !== 1) continue;
+      const from = key(hexes[i - 1].q, hexes[i - 1].r), to = key(hexes[i].q, hexes[i].r);
+      neighbors.get(from).add(to);
+      neighbors.get(to).add(from);
+    }
+  }
+  function arachnidTunnelEdgeExists(setup, ownerBrainId, from, to) {
+    return setup.tunnels.some(tunnel => tunnel.ownerBrainId === ownerBrainId &&
+      intactTunnelHexes(tunnel).some((hex, index, path) =>
+        (sameHex(hex, from) && path[index + 1] && sameHex(path[index + 1], to)) ||
+        (sameHex(hex, to) && path[index + 1] && sameHex(path[index + 1], from))));
+  }
+  function reachableArachnidTunnelHexes(setup, brainId) {
+    combatBrainOwner(setup, brainId);
+    const brain = arachnidCell(setup, brainId);
+    const owned = setup.tunnels.filter(tunnel => tunnel.ownerBrainId === brainId && tunnel.intact !== false);
+    const neighbors = new Map();
+    const connect = (from, to) => {
+      const fromKey = key(from.q, from.r), toKey = key(to.q, to.r);
+      if (!neighbors.has(fromKey)) neighbors.set(fromKey, new Set());
+      if (!neighbors.has(toKey)) neighbors.set(toKey, new Set());
+      neighbors.get(fromKey).add(toKey);
+      neighbors.get(toKey).add(fromKey);
+    };
+    for (const tunnel of owned) {
+      addTunnelEdges(neighbors, tunnel, hex => isArachnidTunnelHexDestroyed(setup, hex));
+      const hexes = intactTunnelHexes(tunnel);
+      const first = hexes.find(hex => !isArachnidTunnelHexDestroyed(setup, hex));
+      if (tunnel.kind === 'primary' && first && distance(brain, first) === 1) connect(brain, first);
+    }
+    const startKey = key(brain.q, brain.r);
+    const pending = [startKey];
+    const visited = new Set([startKey]);
+    while (pending.length) {
+      const current = pending.shift();
+      for (const next of neighbors.get(current) || []) {
+        if (!visited.has(next)) {
+          visited.add(next);
+          pending.push(next);
+        }
+      }
+    }
+    return [...visited]
+      .filter(hexKey => hexKey !== startKey)
+      .map(hexKey => {
+        const [q, r] = hexKey.split(',').map(Number);
+        return { q, r };
+      })
+      .sort((left, right) => left.q - right.q || left.r - right.r);
+  }
+  function reachableEngineerTunnelHexes(setup, engineer) {
+    const ownedKeys = new Set(intactTunnelNetworkHexes(setup, engineer.brainId)
+      .map(hex => key(hex.q, hex.r)));
+    const adjacentKeys = new Map();
+    for (const tunnel of setup.tunnels.filter(item =>
+      item.ownerBrainId === engineer.brainId && item.intact !== false)) {
+      addTunnelEdges(adjacentKeys, tunnel, hex => isArachnidTunnelHexDestroyed(setup, hex));
+    }
+    const start = key(engineer.q, engineer.r);
+    if (!ownedKeys.has(start)) return [];
+    const pending = [start], visited = new Set([start]);
+    while (pending.length) {
+      for (const next of adjacentKeys.get(pending.shift()) || []) {
+        if (!visited.has(next)) {
+          visited.add(next);
+          pending.push(next);
+        }
+      }
+    }
+    return [...visited].map(hexKey => {
+      const [q, r] = hexKey.split(',').map(Number);
+      return { q, r };
+    }).sort((left, right) => left.q - right.q || left.r - right.r);
+  }
+  function destroyArachnidTunnelHex(setup, hex) {
+    if (!insideMap(setup.map, hex.q, hex.r)) fail('Choose a tunnel hex on the Arachnid map.');
+    const tunnelHexes = setup.tunnels.flatMap(tunnel =>
+      intactTunnelHexes(tunnel).map(candidate => ({ tunnel, candidate })));
+    const matches = tunnelHexes.filter(({ candidate }) => sameHex(candidate, hex));
+    if (!matches.length) fail('There is no tunnel hex at that location.');
+    if (!isArachnidTunnelHexDestroyed(setup, hex)) {
+      setup.damagedTunnelHexes = setup.damagedTunnelHexes || [];
+      setup.damagedTunnelHexes.push({ q: hex.q, r: hex.r });
+    }
+    for (const engineer of setup.engineers || []) {
+      if (sameHex(engineer, hex) && engineer.alive) engineer.alive = false;
+    }
+    for (const unit of setup.population || []) {
+      if (unit.alive && unit.location === 'tunnel' && sameHex(unit, hex)) unit.alive = false;
+    }
+    setup.breaches = (setup.breaches || []).filter(breach => !sameHex(breach, hex));
+    return { q: hex.q, r: hex.r, destroyed: true, segmentCount: matches.length };
+  }
+  function beginArachnidTunnelRepair(setup, engineerId, target) {
+    activeArachnidSpecialFunctionPhase(setup);
+    const engineer = setup.engineers.find(item => item.id === engineerId);
+    if (!engineer || !engineer.alive) fail('That Engineer is not available for repair.');
+    if (engineer.specialActionTurn === setup.turn && engineer.specialAction) {
+      fail('An Engineer cannot perform another special function action in this phase.');
+    }
+    if (!target || !isArachnidTunnelHexDestroyed(setup, target)) {
+      fail('Choose a destroyed tunnel hex to repair.');
+    }
+    const owners = setup.tunnels.filter(tunnel =>
+      intactTunnelHexes(tunnel).some(hex => sameHex(hex, target))).map(tunnel => tunnel.ownerBrainId);
+    if (!owners.includes(engineer.brainId)) fail('An Engineer may repair only its parent tunnel system.');
+    if (!arachnidTunnelEdgeExists(setup, engineer.brainId, engineer, target)) {
+      fail('The Engineer and target must share an actual same-system tunnel edge.');
+    }
+    if (!engineer.specialPhaseStart || !sameHex(engineer, engineer.specialPhaseStart)) {
+      fail('The Engineer must be in its start-of-phase tunnel hex to initiate repair.');
+    }
+    if (!reachableEngineerTunnelHexes(setup, engineer).some(hex => sameHex(hex, engineer))) {
+      fail('The Engineer must start repair on an intact connected tunnel hex.');
+    }
+    reserveEngineerSpecialAction(setup, engineer, 'repair');
+    const repair = { engineerId, brainId: engineer.brainId, q: target.q, r: target.r,
+      startQ: engineer.q, startR: engineer.r, turn: setup.turn, phase: 'started' };
+    setup.pendingRepairs.push(repair);
+    return { ...repair };
+  }
+  function constructArachnidTunnel(setup, engineerId, direction, length) {
+    activeArachnidSpecialFunctionPhase(setup);
+    if (!Number.isInteger(direction) || direction < 0 || direction >= DIRECTIONS.length) {
+      fail('Choose a valid tunnel construction direction.');
+    }
+    if (![1, 2].includes(length)) fail('An Engineer constructs a new straight tunnel segment of one or two hexes.');
+    const engineer = setup.engineers.find(item => item.id === engineerId);
+    if (!engineer || !engineer.alive) fail('That Engineer is not available for construction.');
+    if (!engineer.underground) fail('Only an underground Engineer may construct a tunnel.');
+    if (!engineer.specialPhaseStart || !sameHex(engineer, engineer.specialPhaseStart)) {
+      fail('Construction must start from the Engineer position at the start of the special phase.');
+    }
+    if (!reachableEngineerTunnelHexes(setup, engineer).some(hex => sameHex(hex, engineer))) {
+      fail('The Engineer must construct from an intact occupied tunnel hex.');
+    }
+    const [dq, dr] = DIRECTIONS[direction];
+    const added = Array.from({ length }, (_, index) => ({
+      q: engineer.q + dq * (index + 1), r: engineer.r + dr * (index + 1),
+    }));
+    const path = [{ q: engineer.q, r: engineer.r }, ...added];
+    if (added.some(hex => isArachnidTunnelHexDestroyed(setup, hex))) {
+      fail('Construction cannot use a destroyed tunnel hex; repair that hex first.');
+    }
+    const existingOwnHexes = new Set(setup.tunnels
+      .filter(tunnel => tunnel.ownerBrainId === engineer.brainId)
+      .flatMap(tunnel => intactTunnelHexes(tunnel))
+      .map(hex => key(hex.q, hex.r)));
+    const newHexes = added.filter(hex => !existingOwnHexes.has(key(hex.q, hex.r)));
+    if (!newHexes.length) {
+      fail('Construction must add at least one new tunnel hex.');
+    }
+    if (added.some(hex => setup.complexes.some(complex =>
+      complex.cells.some(cell => sameHex(cell, hex))))) {
+      fail('Construction cannot connect to a Brain or Queen complex cell.');
+    }
+    assertTunnelPlacement(setup, engineer.brainId, path);
+    reserveEngineerSpecialAction(setup, engineer, 'construction');
+    const constructed = {
+      id: `${engineer.id}:constructed-${setup.turn}`,
+      kind: 'constructed', ownerBrainId: engineer.brainId, complexId: engineer.complexId,
+      length, path, newHexes, constructedTurn: setup.turn,
+    };
+    setup.tunnels.push(constructed);
+    return copy(constructed);
+  }
+  function finishArachnidSpecialFunctionPhase(setup) {
+    activeArachnidSpecialFunctionPhase(setup);
+    const interrupted = [];
+    for (const repair of setup.pendingRepairs.filter(item => item.turn === setup.turn && item.phase === 'started')) {
+      const engineer = setup.engineers.find(item => item.id === repair.engineerId);
+      const start = { q: repair.startQ, r: repair.startR };
+      const valid = engineer && engineer.alive && sameHex(engineer, start) &&
+        !isArachnidTunnelHexDestroyed(setup, start) &&
+        isArachnidTunnelHexDestroyed(setup, repair) &&
+        arachnidTunnelEdgeExists(setup, repair.brainId, start, repair);
+      if (valid) {
+        setup.damagedTunnelHexes = setup.damagedTunnelHexes.filter(hex => !sameHex(hex, repair));
+        repair.phase = 'completed';
+      } else {
+        repair.phase = 'interrupted';
+        interrupted.push({ q: repair.q, r: repair.r });
+      }
+    }
+    setup.phase = null;
+    for (const engineer of setup.engineers) engineer.specialPhaseStart = null;
+    const listeningReports = groundListeningChangeReports(setup, setup.turn);
+    return { turn: setup.turn, phase: setup.phase, interrupted, listeningReports, repaired: setup.pendingRepairs
+      .filter(item => item.turn === setup.turn && item.phase === 'completed')
+      .map(item => ({ q: item.q, r: item.r })) };
+  }
+  function isArachnidTunnelHexIsolated(setup, brainId, hex) {
+    combatBrainOwner(setup, brainId);
+    const belongs = setup.tunnels.some(tunnel => tunnel.ownerBrainId === brainId &&
+      intactTunnelHexes(tunnel).some(candidate => sameHex(candidate, hex)));
+    if (!belongs) fail('That tunnel hex does not belong to the requested Combat Brain system.');
+    if (isArachnidTunnelHexDestroyed(setup, hex)) fail('That tunnel hex is destroyed, not intact but isolated.');
+    return !reachableArachnidTunnelHexes(setup, brainId).some(candidate => sameHex(candidate, hex));
+  }
+  function moveArachnidEngineer(setup, engineerId, destination) {
+    if (setup.phase === 'arachnid-special') {
+      fail('Engineers cannot move during the Arachnid special function phase.');
+    }
+    const engineer = setup.engineers.find(item => item.id === engineerId);
+    if (!engineer || !engineer.alive) fail('That Engineer is not available.');
+    if (!engineer.underground) fail('A surfaced Engineer cannot use tunnel movement.');
+    const reachable = reachableEngineerTunnelHexes(setup, engineer);
+    if (!reachable.some(hex => sameHex(hex, destination))) {
+      fail('An Engineer can move only through its connected intact parent tunnel system.');
+    }
+    engineer.q = destination.q; engineer.r = destination.r;
+    return engineer;
+  }
+  function createArachnidBreach(setup, engineerId, disclose = false) {
+    activeArachnidSpecialFunctionPhase(setup);
+    const engineer = setup.engineers.find(item => item.id === engineerId);
+    if (!engineer || !engineer.alive) fail('That Engineer is not available.');
+    if (!engineer.underground) fail('Only an underground Engineer may create a breach.');
+    const reachable = reachableEngineerTunnelHexes(setup, engineer);
+    if (!reachable.some(hex => sameHex(hex, engineer))) fail('An Engineer must occupy an intact tunnel hex to breach.');
+    if (setup.breaches.some(breach => sameHex(breach, engineer))) fail('This tunnel hex already contains a breach.');
+    reserveEngineerSpecialAction(setup, engineer, 'breach');
+    const breach = { q: engineer.q, r: engineer.r, revealed: disclose === true };
+    setup.breaches.push(breach);
+    return { ...breach };
+  }
+  function revealArachnidBreach(setup, hex, event) {
+    const breach = setup.breaches.find(item => sameHex(item, hex));
+    if (!breach) fail('There is no breach in that hex.');
+    if (!event || !['terran-passage', 'arachnid-passage', 'special-talent'].includes(event.type)) {
+      fail('Choose a source-verified breach reveal trigger.');
+    }
+    if (event.type === 'terran-passage') {
+      const unit = event.unit;
+      if (!unit || unit.side !== 'terran' || unit.alive === false || unit.stunned ||
+          ![event.from, event.to].some(position => position && sameHex(position, breach)) ||
+          !functional(unit)) {
+        fail('A functional Terran must enter or pass through the breach hex.');
+      }
+    }
+    if (event.type === 'arachnid-passage') {
+      if (!event.unit || event.unit.side !== 'arachnid' ||
+          ![event.from, event.to].some(position => position && sameHex(position, breach))) {
+        fail('An Arachnid unit must enter or exit the breach hex.');
+      }
+    }
+    if (event.type === 'special-talent' &&
+        (!event.specialTalent || !event.unit || event.unit.side !== 'terran' ||
+          event.unit.alive === false || event.unit.stunned ||
+          !functional(event.unit) || !insideMap(setup.map, event.unit.q, event.unit.r) ||
+          distance(event.unit, breach) > 10)) {
+      fail('A Special Talent must be within ten hexes of the breach.');
+    }
+    breach.revealed = true;
+    return { q: breach.q, r: breach.r };
+  }
+  function validateArachnidSetup(setup) {
+    for (const complex of setup.complexes) {
+      const brains = complex.cells.filter(cell => cell.role === 'combatBrain');
+      if (complex.cells.length !== ARACHNID_RULES.complexSize ||
+          brains.length !== ARACHNID_RULES.combatBrainsPerComplex ||
+          complex.cells.filter(cell => cell.role === 'queen').length !== 1 ||
+          complex.cells.filter(cell => cell.role === 'masterBrain').length !== 1) {
+        fail('Every Arachnid complex must have one Queen, one Master Brain and five Combat Brain cells.');
+      }
+      for (const brain of brains) {
+        const owned = setup.tunnels.filter(tunnel => tunnel.ownerBrainId === brain.id);
+        const primary = owned.filter(tunnel => tunnel.kind === 'primary');
+        const secondary = owned.filter(tunnel => tunnel.kind === 'secondary');
+        if (primary.length !== 1 || primary[0].path.length - 1 !== ARACHNID_RULES.primaryLength) {
+          fail('Every Combat Brain must have one ten-hex primary tunnel segment.');
+        }
+        const lengths = secondary.map(tunnel => tunnel.length).sort();
+        const fiveCount = lengths.filter(length => length === 5).length;
+        const threeCount = lengths.filter(length => length === 3).length;
+        if (lengths.some(length => !ARACHNID_RULES.secondaryLengths.includes(length)) ||
+            fiveCount > 1 || threeCount > 2) {
+          fail('Secondary tunnels allow one five-hex and up to two three-hex segments.');
+        }
+      }
+    }
+    return true;
+  }
+  function arachnidPlayerView(setup, side, revealed = {}) {
+    if (side === 'arachnid') return copy(setup);
+    if (side !== 'terran') fail('Arachnid private views are available only to Terrans and Arachnids.');
+    const cellHexes = new Set((revealed.cellHexes || []).map(hex => key(hex.q, hex.r)));
+    const tunnelHexes = new Set((revealed.tunnelHexes || []).map(hex => key(hex.q, hex.r)));
+    const sortHexes = (left, right) => left.q - right.q || left.r - right.r;
+    const uniqueAuthorized = (authorized) => {
+      return [...authorized]
+      .map(hexKey => {
+        const [q, r] = hexKey.split(',').map(Number);
+        return { q, r };
+      })
+      .sort(sortHexes);
+    };
+    const disclosedCells = uniqueAuthorized(cellHexes);
+    const disclosedTunnelHexes = uniqueAuthorized(tunnelHexes);
+    return {
+      playable: false,
+      provisional: true,
+      map: { ...setup.map },
+      cells: disclosedCells,
+      tunnelHexes: disclosedTunnelHexes,
+      breaches: [...(setup.breaches || [])]
+        .filter(breach => breach.revealed)
+        .map(breach => ({ q: breach.q, r: breach.r }))
+        .sort(sortHexes),
+      hng: [...(setup.activatedHng || [])]
+        .map(marker => ({ q: marker.q, r: marker.r }))
+        .sort(sortHexes),
+    };
+  }
+  function moveCost(type, from, to) {
+    const side = TYPES[type].side;
+    if (from && road(from.q, from.r) && road(to.q, to.r) &&
+        ((from.q === 6 && to.q === 6) || (from.r === 7 && to.r === 7))) {
+      return side === 'terran' ? 2 : 1;
+    }
+    const t = terrain(to.q, to.r);
+    if (t === 'rough') return 6;
+    if (t === 'city') return side === 'terran' ? 6 : 1;
+    if (t === 'barren' && side === 'humanoid') return 4;
+    return 2;
+  }
+  function makeUnit(type, n) {
+    return { id: `counter-${n}`, type, side: TYPES[type].side, q: null, r: null,
+      alive: true, concealed: TYPES[type].side === 'humanoid' && type !== 'fort',
+      sheltered: false, shelterRevealed: false, damage: null, stunned: false, spent: 0, moved: false,
+      attacked: false, defended: false, squad: null, unitId: null, equipment: [], moveHistory: [] };
+  }
+  function assignTerranSquads(units) {
+    for (const [type, perSquad, firstNumber] of [['command', 1, 1], ['scout', 1, 2], ['marauder', 7, 3]]) {
+      units.filter(u => u.type === type).forEach((u, i) => {
+        u.squad = String.fromCharCode(65 + Math.floor(i / perSquad));
+        u.unitId = firstNumber + i % perSquad;
+      });
+    }
+  }
+  function newGame(mode, humanSide, scenario = 'one', surfaceWarfare = false) {
+    if (!['hotseat', 'pve'].includes(mode)) fail('Invalid game mode.');
+    if (!['terran', 'humanoid'].includes(humanSide)) fail('Invalid player side.');
+    if (typeof scenario === 'boolean') { surfaceWarfare = scenario; scenario = 'one'; }
+    if (!Object.hasOwn(SCENARIOS, scenario)) fail('Invalid scenario.');
+    const scenarioRules = SCENARIOS[scenario];
+    const variant = surfaceWarfare || scenarioRules.surfaceWarfare;
+    const units = [];
+    const forces = {
+      command: 1, marauder: 7, scout: 1, warrior: 12, worker: 6,
+      fort: 6, decoy: 4, power: 2, comm: 3, water: 1,
+    };
+    if (scenario === 'one') {
+      forces.heavyBeam = 1;
+      forces.heavyMissile = 2;
+    }
+    if (scenario === 'three') {
+      forces.command = 6;
+      forces.marauder = 42;
+      forces.scout = 6;
+      forces.heavyBeam = 1;
+      forces.heavyMissile = 2;
+    }
+    for (const [type, count] of Object.entries(forces)) {
+      for (let i = 1; i <= count; i++) units.push(makeUnit(type, units.length + 1));
+    }
+    assignTerranSquads(units);
+    const marauders = units.filter(u => u.type === 'marauder');
+    if (scenario === 'one') {
+      ['NUC', 'NUC', 'HE', 'HE', 'HE'].forEach((item, i) => marauders[i % marauders.length].equipment.push(item));
+      for (let i = 0; i < 6; i++) marauders[(i + 3) % marauders.length].equipment.push('DAP');
+      for (let i = 0; i < 3; i++) marauders[(i + 5) % marauders.length].equipment.push('DAR');
+    }
+    if (scenario === 'three') {
+      for (let section = 0; section < 6; section++) {
+        const sectionMarauders = marauders.slice(section * 7, section * 7 + 7);
+        ['HE', 'HE', 'DAR', 'DAP', 'DAP'].forEach((item, i) => sectionMarauders[i].equipment.push(item));
+      }
+    }
+    const ids = units.map(u => u.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    units.forEach((u, i) => { u.id = ids[i]; });
+    return { version: 1, mode, humanSide, scenario, surfaceWarfare: variant, turn: 1, side: 'humanoid', phase: 'setup',
+      units, currentMove: null, turnStart: {}, firedHexes: [], log: [], winner: null };
+  }
+  function unit(state, id) {
+    const found = state.units.find(item => item.id === id);
+    if (!found || !found.alive) fail('That counter is not available.');
+    return found;
+  }
+  function unitsAt(state, q, r) { return state.units.filter(u => at(u, q, r)); }
+  function functional(u) { return u.alive && !u.stunned && !['wounded', 'killed'].includes(u.damage); }
+  function stacking(state, q, r) {
+    return unitsAt(state, q, r).filter(u => ['warrior', 'worker'].includes(u.type)).length;
+  }
+  function setupPlace(state, id, q, r) {
+    if (state.phase !== 'setup' || !inside(q, r)) fail('Choose a board hex during setup.');
+    const u = unit(state, id);
+    if (u.side !== 'humanoid') fail('Only Humanoid counters are placed during setup.');
+    if (distance({ q, r }, { q: 6, r: 3 }) > 18 &&
+        distance({ q, r }, { q: 7, r: 3 }) > 18 &&
+        distance({ q, r }, { q: 6, r: 4 }) > 18) fail('Setup must be within 18 hexes of a city hex.');
+    const here = unitsAt(state, q, r).filter(other => other.id !== id);
+    if (u.type === 'fort' && (terrain(q, r) === 'city' || here.some(v => v.type === 'fort' || INSTALLATIONS.includes(v.type)))) {
+      fail('A strongpoint cannot share a hex with another strongpoint or installation, or be placed in a city.');
+    }
+    if (INSTALLATIONS.includes(u.type) && (['city', 'rough'].includes(terrain(q, r)) || here.some(v => v.type === 'fort'))) {
+      fail('Installations cannot be placed in city, rough, or strongpoint hexes.');
+    }
+    if (['warrior', 'worker'].includes(u.type) && here.filter(v => ['warrior', 'worker'].includes(v.type)).length >= 6) {
+      fail('At most six Humanoid units may occupy a hex.');
+    }
+    if (u.type === 'fort' && u.q !== null) {
+      for (const v of unitsAt(state, u.q, u.r)) { v.sheltered = false; v.shelterRevealed = false; }
+    }
+    u.q = q; u.r = r; u.sheltered = false; u.shelterRevealed = false;
+  }
+  function shelter(state, id, enabled) {
+    const u = unit(state, id);
+    if (state.side !== 'humanoid' || !['setup', 'movement'].includes(state.phase) ||
+        !['warrior', 'worker'].includes(u.type) || u.q === null) fail('This unit cannot change strongpoint position now.');
+    if (u.stunned || ['wounded', 'killed'].includes(u.damage)) fail('This unit cannot move.');
+    if (state.phase === 'movement' && u.moved && state.currentMove !== id) fail('That unit has already finished moving.');
+    const here = unitsAt(state, u.q, u.r);
+    if (enabled && !here.some(v => v.type === 'fort')) fail('There is no strongpoint in this hex.');
+    if (enabled && here.filter(v => v.sheltered && v.id !== id).length >= 4) fail('A strongpoint protects at most four units.');
+    if (state.phase === 'movement' && state.currentMove !== id) {
+      if (state.currentMove) state.units.find(v => v.id === state.currentMove).moved = true;
+      state.currentMove = id;
+    }
+    u.sheltered = enabled;
+    u.shelterRevealed = false;
+  }
+  function beginTerran(state) {
+    state.side = 'terran'; state.phase = 'movement'; state.currentMove = null;
+    state.turnStart = {};
+    for (const u of state.units) {
+      u.spent = 0; u.moved = false; u.attacked = false; u.defended = false;
+      if (u.side === 'terran' && u.alive && u.q !== null) state.turnStart[u.id] = { q: u.q, r: u.r };
+    }
+  }
+  function finishSetup(state) {
+    if (state.phase !== 'setup') fail('Setup is already complete.');
+    if (state.units.some(u => u.side === 'humanoid' && u.q === null)) fail('Place every Humanoid counter before starting.');
+    beginTerran(state);
+  }
+  function move(state, id, q, r) {
+    if (state.phase !== 'movement' || !inside(q, r)) fail('Choose a valid destination during movement.');
+    const u = unit(state, id);
+    if (u.side !== state.side || !MOBILE.includes(u.type) || !functional(u)) fail('This counter cannot move now.');
+    if (u.moved && state.currentMove !== id) fail('That unit has already finished moving.');
+    const from = u.q === null ? null : { q: u.q, r: u.r };
+    if (isDropPhase(state)) fail('Deploy the squad using the initial drop.');
+    if (from === null && (u.side !== 'terran' || state.turn !== 1 || r !== HEIGHT - 1)) {
+      fail('Terran units enter along the southern edge in turn one.');
+    }
+    if (from && distance(from, { q, r }) !== 1) fail('Move one adjacent hex at a time.');
+    const cost = moveCost(u.type, from, { q, r });
+    if (u.spent + cost > TYPES[u.type].move * 2) fail('That unit has insufficient movement points.');
+    if (state.currentMove && state.currentMove !== id) state.units.find(v => v.id === state.currentMove).moved = true;
+    state.currentMove = id;
+    u.moveHistory = u.moveHistory || [];
+    u.moveHistory.push({ q: u.q, r: u.r, spent: u.spent, moved: u.moved, sheltered: u.sheltered, concealed: u.concealed });
+    u.q = q; u.r = r; u.spent += cost; u.sheltered = false; u.shelterRevealed = false;
+    if (u.side === 'humanoid' && unitsAt(state, q, r).some(v => v.side === 'terran' && functional(v))) {
+      u.concealed = false;
+      if (u.type === 'decoy') u.alive = false;
+    }
+  }
+  function undoMove(state, id) {
+    if (state.phase !== 'movement') fail('Moves can only be undone during movement.');
+    const u = unit(state, id);
+    if (!u.moveHistory?.length) fail('This unit has no move to undo.');
+    const prior = u.moveHistory.pop();
+    u.q = prior.q; u.r = prior.r; u.spent = prior.spent;
+    u.moved = prior.moved; u.sheltered = prior.sheltered;
+    u.concealed = prior.concealed;
+    u.shelterRevealed = false;
+    state.currentMove = u.moveHistory.length ? id : null;
+    u.concealed = u.side === 'humanoid' ? u.concealed : u.concealed;
+    return u;
+  }
+  function revealTerranHexes(state) {
+    for (const u of state.units) {
+      if (!u.alive || u.side !== 'humanoid' || u.q === null || u.type === 'fort' || u.sheltered) continue;
+      if (unitsAt(state, u.q, u.r).some(v => v.side === 'terran')) {
+        u.concealed = false;
+        if (u.type === 'decoy') u.alive = false;
+      }
+    }
+  }
+  function finishMovement(state) {
+    if (state.phase !== 'movement') fail('This is not the movement phase.');
+    if (state.side === 'terran' && state.turn === 1 && state.units.some(u => u.side === 'terran' && u.alive && u.q === null)) {
+      fail('All Terran units must enter on turn one.');
+    }
+    for (const u of state.units) {
+      if (u.alive && u.q !== null && stacking(state, u.q, u.r) > 6) fail('A hex exceeds the Humanoid stacking limit.');
+    }
+    if (state.side === 'terran') revealTerranHexes(state);
+    state.currentMove = null;
+    if (isDropPhase(state)) {
+      state.phase = 'combat';
+      finishCombat(state);
+      return;
+    }
+    state.phase = state.surfaceWarfare ? 'ranged' : 'combat';
+  }
+  function oddsColumn(attack, defense) {
+    const ratio = attack / defense;
+    let result = -1;
+    for (let i = 0; i < COLUMNS.length; i++) if (ratio + 1e-10 >= COLUMNS[i]) result = i;
+    return result;
+  }
+  const RESULT_LABELS = { M: 'Miss', D: 'Disrupted', E: 'Eliminated', S: 'Stunned', L: 'Light damage', H: 'Heavy damage', W: 'Wounded', K: 'Killed' };
+  function previewUnit(state, id) {
+    // Concealed counters omit alive in player views, which already exclude casualties.
+    const u = state.units.find(v => v.id === id && v.alive !== false);
+    if (!u) fail('That counter is not available.');
+    return u;
+  }
+  function garrisonTarget(state, defenders) {
+    if (!defenders.some(u => u.sheltered)) return false;
+    const all = state.units.filter(u => u.alive !== false && sameHex(u, defenders[0]) && u.sheltered);
+    if (all.length !== defenders.length || !all.every(u => defenders.includes(u))) {
+      fail('Attack all protected units together, separately from units outside the strongpoint.');
+    }
+    return true;
+  }
+  function removeDefeatedStrongpoint(state, defenders) {
+    const first = defenders[0];
+    if (first.sheltered && defenders.every(u => !u.alive)) {
+      const fort = unitsAt(state, first.q, first.r).find(u => u.type === 'fort');
+      if (fort) fort.alive = false;
+    }
+  }
+  function combatRolls(side, column, modifier) {
+    const table = side === 'terran' ? TERRAN_TABLE : ALIEN_TABLE;
+    return Array.from({ length: 6 }, (_, i) => {
+      const die = i + 1;
+      return { die, result: table[die + modifier][column] };
+    });
+  }
+  function canCloseAttack(u, side) {
+    return u.side === side && u.q !== null && COMBATANTS.includes(u.type) && u.type !== 'worker' &&
+      !TYPES[u.type].ranged && !u.attacked && !u.stunned && !['heavy', 'wounded', 'killed'].includes(u.damage);
+  }
+  function combatPreview(state, attackerIds, defenderIds) {
+    if (state.phase !== 'combat') fail('Attacks are only allowed during the combat phase.');
+    if (!attackerIds.length || !defenderIds.length || new Set(attackerIds).size !== attackerIds.length ||
+        new Set(defenderIds).size !== defenderIds.length) fail('Select distinct attackers and defenders.');
+    const attackers = attackerIds.map(id => unit(state, id));
+    const defenders = defenderIds.map(id => previewUnit(state, id));
+    const hex = attackers[0];
+    if (attackers.some(u => !canCloseAttack(u, state.side) || !sameHex(u, hex))) fail('An attacker is ineligible.');
+    if (defenders.some(u => u.side === state.side || !(COMBATANTS.includes(u.type) || (u.hidden && u.sheltered)) || u.defended || !sameHex(u, hex))) {
+      fail('A defender is ineligible or not in the same hex.');
+    }
+    const strength = attackers.reduce((n, u) => n + TYPES[u.type].attack, 0);
+    const defense = garrisonTarget(state, defenders) ? 9 : defenders.reduce((n, u) => n + TYPES[u.type].defense, 0);
+    const column = oddsColumn(strength, defense);
+    if (column < 0) fail('Attack odds must be at least 1:3.');
+    let modifier = 0;
+    const land = terrain(hex.q, hex.r);
+    if (land === 'city' || (land === 'rough' && state.side === 'terran')) modifier = -1;
+    const rolls = combatRolls(state.side, column, modifier);
+    return { strength, defense, column, odds: ['1:3', '1:2', '1:1', '2:1', '3:1', '4:1', '5:1', '6:1+'][column], modifier, rolls };
+  }
+  function attack(state, attackerIds, defenderIds, die) {
+    if (!Number.isInteger(die) || die < 1 || die > 6) fail('The die must be between 1 and 6.');
+    const { strength, defense, modifier, rolls } = combatPreview(state, attackerIds, defenderIds);
+    const result = rolls[die - 1].result;
+    const attackers = attackerIds.map(id => unit(state, id));
+    const defenders = defenderIds.map(id => unit(state, id));
+    const hex = attackers[0];
+    for (const u of attackers) {
+      u.attacked = true;
+      if (u.sheltered) { u.concealed = false; u.shelterRevealed = true; }
+    }
+    for (const u of defenders) u.defended = true;
+    applyCombatResult(state, defenders, result);
+    state.log.push(`${state.side === 'terran' ? 'Terran' : 'Humanoid'} attack at ${hex.q + 1},${hex.r + 1}: ${strength}:${defense}, die ${die}${modifier ? ' - 1' : ''}, result ${RESULT_LABELS[result].toLowerCase()}.`);
+    checkScenarioOneEarlyEnd(state);
+    if (state.phase !== 'finished') checkScenarioThreeVictory(state);
+    return { result, strength, defense, die, modifier };
+  }
+  function applyCombatResult(state, defenders, result) {
+    for (const u of defenders) {
+      if (result === 'D') u.stunned = true;
+      if (result === 'E') u.alive = false;
+      if (['S', 'L', 'H'].includes(result) && !['wounded', 'killed'].includes(u.damage)) u.stunned = true;
+      if (result === 'H' && !['wounded', 'killed'].includes(u.damage)) u.damage = 'heavy';
+      if (result === 'W' && u.damage !== 'killed') { u.damage = 'wounded'; u.stunned = false; }
+      if (result === 'K') { u.damage = 'killed'; u.stunned = false; }
+    }
+    removeDefeatedStrongpoint(state, defenders);
+  }
+  function scenarioThreeObjectives(state) {
+    const installations = state.units.filter(u => u.alive && INSTALLATIONS.includes(u.type)).length;
+    const casualties = state.units.filter(u => u.side === 'terran' && ['heavy', 'wounded', 'killed'].includes(u.damage)).length;
+    const occupied = state.units.some(u => u.alive && u.side === 'humanoid' && COMBATANTS.includes(u.type) &&
+      u.q !== null && ['city', 'spaceport'].includes(terrain(u.q, u.r)));
+    return { installations, casualties, occupied };
+  }
+  function checkScenarioOneEarlyEnd(state, allowLoad = false) {
+    if (state.scenario !== 'one' || state.phase === 'setup' || state.phase === 'finished') return false;
+    if (!allowLoad && !['ranged', 'combat'].includes(state.phase)) return false;
+    const humanoids = state.units.filter(u => u.side === 'humanoid' && u.alive);
+    const opposingThreat = humanoids.some(u =>
+      u.type === 'warrior' || u.type === 'heavyBeam' || u.type === 'heavyMissile' ||
+      INSTALLATIONS.includes(u.type));
+    if (opposingThreat) return false;
+    const score = scoring(state);
+    state.winner = score.terran > score.humanoid ? 'terran' : 'humanoid';
+    state.currentMove = null;
+    state.phase = 'finished';
+    return true;
+  }
+  function checkScenarioThreeVictory(state, finalTurnComplete = false) {
+    if (state.scenario !== 'three' || state.phase === 'finished' || state.phase === 'setup') return false;
+    const { installations, casualties, occupied } = scenarioThreeObjectives(state);
+    if (casualties >= 25) state.winner = 'humanoid';
+    else if (!installations) state.winner = 'terran';
+    else if (finalTurnComplete) state.winner = occupied ? 'humanoid' : 'terran';
+    else return false;
+    state.currentMove = null;
+    state.phase = 'finished';
+    return true;
+  }
+  function finishCombat(state) {
+    if (state.phase !== 'combat') fail('This is not the combat phase.');
+    if (state.side === 'terran') {
+      for (const u of state.units.filter(v => v.alive && v.type === 'fort')) {
+        const here = unitsAt(state, u.q, u.r);
+        if (!here.some(v => v.sheltered) && here.some(v => v.side === 'terran' && functional(v))) u.alive = false;
+      }
+      for (const u of state.units.filter(v => v.alive && INSTALLATIONS.includes(v.type))) {
+        const here = unitsAt(state, u.q, u.r);
+        if (!here.some(v => v.side === 'humanoid' && COMBATANTS.includes(v.type)) &&
+            here.some(v => v.side === 'terran' && functional(v) && state.turnStart[v.id] &&
+              state.turnStart[v.id].q === u.q && state.turnStart[v.id].r === u.r)) {
+          u.alive = false;
+        }
+      }
+      if (checkScenarioOneEarlyEnd(state)) return;
+      if (checkScenarioThreeVictory(state)) return;
+      for (const u of state.units.filter(v => v.side === 'terran')) u.stunned = false;
+      state.side = 'humanoid'; state.phase = 'movement'; state.currentMove = null;
+      for (const u of state.units) {
+        u.spent = 0; u.moved = false; u.attacked = false; u.defended = false;
+        if (u.alive && u.side === 'humanoid' && u.type !== 'fort' && u.q !== null &&
+            !unitsAt(state, u.q, u.r).some(v => v.side === 'terran' && functional(v))) {
+          u.concealed = true;
+          u.shelterRevealed = false;
+        }
+      }
+    } else {
+      for (const u of state.units.filter(v => v.side === 'humanoid')) u.stunned = false;
+      const lastTurn = state.turn >= SCENARIOS[state.scenario].turnLimit;
+      if (checkScenarioThreeVictory(state, lastTurn)) return;
+      if (lastTurn) {
+        state.phase = 'finished';
+        const score = scoring(state);
+        state.winner = score.terran > score.humanoid ? 'terran' : 'humanoid';
+      } else {
+        state.turn++;
+        beginTerran(state);
+      }
+    }
+  }
+  function scoreDetails(state) {
+    const terran = { warriors: 0, workers: 0, installations: 0 };
+    const humanoid = { heavyDamage: 0, casualties: 0, installations: 0 };
+    const damagePoints = {
+      command: [7, 12], marauder: [2, 5], scout: [1, 3], mi: [2, 5],
+      nucRocket: [2, 5], heRocket: [2, 5], heLauncher: [2, 5],
+      dap: [1, 3], dar: [1, 3],
+    };
+    for (const u of state.units) {
+      if (u.side === 'terran' && u.damage) {
+        const points = damagePoints[u.type] || [1, 3];
+        if (u.damage === 'heavy') humanoid.heavyDamage += points[0];
+        if (['wounded', 'killed'].includes(u.damage)) humanoid.casualties += points[1];
+      }
+      if (u.type === 'warrior' && !u.alive) terran.warriors++;
+      if (u.type === 'worker' && !u.alive) terran.workers--;
+      if (INSTALLATIONS.includes(u.type)) {
+        if (u.alive) humanoid.installations += TYPES[u.type].points;
+        else terran.installations += TYPES[u.type].points;
+      }
+    }
+    return { terran, humanoid };
+  }
+  function scoring(state) {
+    const details = scoreDetails(state);
+    return {
+      terran: Object.values(details.terran).reduce((sum, points) => sum + points, 0),
+      humanoid: Object.values(details.humanoid).reduce((sum, points) => sum + points, 0),
+    };
+  }
+  function playerView(state, side) {
+    const view = {
+      version: state.version, mode: state.mode, humanSide: state.humanSide,
+      turn: state.turn, side: state.side, phase: state.phase, winner: state.winner, scenario: state.scenario,
+      surfaceWarfare: state.surfaceWarfare, firedHexes: [...state.firedHexes],
+      units: state.units.filter(u => u.alive && (u.q !== null || u.side === side)).map(u => {
+        if (u.side !== side && u.side === 'humanoid' && (u.concealed || (u.sheltered && !u.shelterRevealed))) {
+          return { id: u.id, side: u.side, q: u.q, r: u.r, hidden: true, sheltered: u.sheltered, defended: u.defended };
+        }
+        return { ...u };
+      }).sort((a, b) => a.id.localeCompare(b.id)),
+      log: [...state.log],
+    };
+    if (state.arachnidSetup) view.arachnidSetup = arachnidPlayerView(
+      state.arachnidSetup, side, state.arachnidRevealed?.[side] || {}
+    );
+    return view;
+  }
+  function driftVector(die) {
+    const index = Math.max(1, Math.min(6, Math.trunc(die))) - 1;
+    const distanceByDie = [1, 1, 1, 2, 2, 3];
+    const [dq, dr] = DIRECTIONS[index];
+    return { dq: dq * distanceByDie[index], dr: dr * distanceByDie[index] };
+  }
+  function potentialDriftArea(hex) {
+    const area = [];
+    for (let die = 1; die <= 6; die++) {
+      const drift = driftVector(die);
+      const candidate = { q: hex.q + drift.dq, r: hex.r + drift.dr };
+      if (inside(candidate.q, candidate.r) && terrain(candidate.q, candidate.r) !== 'rough') {
+        area.push(candidate);
+      }
+    }
+    return area;
+  }
+  function isDropPhase(state) {
+    return state.phase === 'movement' && state.side === 'terran' && state.turn === 1 &&
+      state.surfaceWarfare && SCENARIOS[state.scenario].entry === 'drop';
+  }
+  function planMiDrop(state, start, direction, squad = null, driftRolls = []) {
+    if (!isDropPhase(state)) fail('MI units can only drop during Terran turn one movement.');
+    if (!inside(start.q, start.r)) fail('Choose a valid drop start hex.');
+    if (!Number.isInteger(direction) || direction < 0 || direction > 5) fail('Choose a launch direction.');
+    const [dq, dr] = DIRECTIONS[direction];
+    const launchLine = [];
+    for (let i = 0; i < 9; i++) {
+      const hex = { q: start.q + dq * i, r: start.r + dr * i };
+      if (!inside(hex.q, hex.r) || terrain(hex.q, hex.r) === 'rough') return { launchLine: [], driftArea: [], valid: false };
+      launchLine.push(hex);
+    }
+    const driftArea = [];
+    launchLine.forEach(hex => {
+      for (const candidate of potentialDriftArea(hex)) {
+        if (!driftArea.some(v => v.q === candidate.q && v.r === candidate.r)) driftArea.push(candidate);
+      }
+    });
+    const finalPositions = launchLine.map(hex => hex);
+    return { launchLine, driftArea, finalPositions, valid: true };
+  }
+  function dropMiGroup(state, start, direction, squad = null, driftRolls = []) {
+    const squadLetter = typeof squad === 'string' ? squad.toUpperCase() : null;
+    if (!squadLetter) fail('Select a squad to drop.');
+    const units = state.units.filter(u => u.side === 'terran' && ['command', 'marauder', 'scout'].includes(u.type) && u.squad === squadLetter && u.q === null);
+    if (units.length !== 9) fail('Select a complete undeployed squad.');
+    const plan = planMiDrop(state, start, direction, squadLetter, driftRolls);
+    if (!plan.valid) fail('The launch line or drift is outside eligible surface hexes.');
+    plan.launchLine.slice(0, units.length).forEach((hex, i) => {
+      const die = driftRolls[i] || (1 + Math.floor(Math.random() * 6));
+      const drift = driftVector(die);
+      const finalHex = { q: hex.q + drift.dq, r: hex.r + drift.dr };
+      const droppedHex = inside(finalHex.q, finalHex.r) && terrain(finalHex.q, finalHex.r) !== 'rough' ? finalHex : hex;
+      units[i].q = droppedHex.q;
+      units[i].r = droppedHex.r;
+      units[i].moved = true;
+    });
+    state.log.push(`Terran Squad ${squadLetter} dropped: launch direction ${direction + 1}, ${units.length} counters scattered.`);
+    return plan;
+  }
+  function finishRanged(state) {
+    if (state.phase !== 'ranged') fail('This is not the ranged weapon phase.');
+    state.firedHexes = [];
+    for (const u of state.units) {
+      u.attacked = false;
+      u.defended = false;
+    }
+    state.phase = 'combat';
+  }
+  function lineBlocked(from, to) {
+    if (!inside(from.q, from.r) || !inside(to.q, to.r)) return true;
+    if (distance(from, to) <= 1) return false;
+    // Clip the center line against the three pairs of parallel hex sides.
+    // In axial coordinates a hex extends one unit along each of these normals.
+    const axes = (q, r) => [2 * q + r, q + 2 * r, q - r];
+    const delta = axes(to.q - from.q, to.r - from.r);
+    for (let q = Math.min(from.q, to.q); q <= Math.max(from.q, to.q); q++) {
+      for (let r = Math.min(from.r, to.r); r <= Math.max(from.r, to.r); r++) {
+        if (sameHex(from, { q, r }) || sameHex(to, { q, r }) || !['rough', 'city', 'spaceport'].includes(terrain(q, r))) continue;
+        let start = 0, end = 1;
+        const intersects = axes(q - from.q, r - from.r).every((center, i) => {
+          if (!delta[i]) return Math.abs(center) <= 1;
+          const a = (center - 1) / delta[i], b = (center + 1) / delta[i];
+          start = Math.max(start, Math.min(a, b));
+          end = Math.min(end, Math.max(a, b));
+          return start <= end;
+        });
+        if (intersects) return true;
+      }
+    }
+    return false;
+  }
+  function rangedWeaponStrength(u) {
+    if (u.hidden) return null;
+    if (u.equipment?.includes('NUC')) return { attack: 18, range: 12, nuclear: true };
+    if (u.equipment?.includes('HE')) return { attack: 9, range: 6, nuclear: false };
+    if (TYPES[u.type].ranged) return { attack: TYPES[u.type].attack, range: TYPES[u.type].range || 6, nuclear: !!TYPES[u.type].nuclear };
+    return null;
+  }
+  function canFire(u, side) {
+    return u.side === side && u.alive !== false && u.q !== null && !u.attacked && !u.stunned &&
+      !['heavy', 'wounded', 'killed'].includes(u.damage) && !!rangedWeaponStrength(u);
+  }
+  function inWeaponRange(weapon, target) {
+    return !sameHex(weapon, target) && distance(weapon, target) <= rangedWeaponStrength(weapon).range && !lineBlocked(weapon, target);
+  }
+  function rangedTargets(view, weapons) {
+    const hexes = new Map();
+    for (const u of view.units) {
+      if (u.alive === false || u.q === null || u.damage === 'killed') continue;
+      const key = `${u.q},${u.r}`;
+      if (view.firedHexes.includes(key)) continue;
+      if (!hexes.has(key)) hexes.set(key, { q: u.q, r: u.r, groups: [], garrison: [] });
+      const hex = hexes.get(key);
+      if (u.sheltered) hex.garrison.push(u);
+      else if (u.hidden || COMBATANTS.includes(u.type) || (u.side !== view.side && u.concealed)) hex.groups.push([u]);
+    }
+    const targets = [];
+    for (const hex of hexes.values()) {
+      hex.groups.sort(([a], [b]) => a.id.localeCompare(b.id));
+      if (hex.garrison.length) hex.groups.push(hex.garrison);
+      if (!hex.groups.some(([u]) => u.side !== view.side)) continue;
+      if (view.side === 'terran' && hex.groups.some(([u]) => u.side === 'terran')) continue;
+      if (weapons.every(w => inWeaponRange(w, hex))) targets.push(hex);
+    }
+    return targets;
+  }
+  function rangedPreview(state, attackerIds, hex) {
+    if (state.phase !== 'ranged') fail('Ranged attacks require a ranged weapon phase.');
+    if (!attackerIds.length || new Set(attackerIds).size !== attackerIds.length) fail('Select distinct ranged weapons.');
+    if (!hex || !inside(hex.q, hex.r)) fail('Select one target hex.');
+    const weapons = attackerIds.map(id => unit(state, id));
+    if (weapons.some(u => !canFire(u, state.side))) fail('A ranged attacker is ineligible.');
+    if (state.firedHexes.includes(`${hex.q},${hex.r}`)) fail('This hex has already been fired upon.');
+    if (weapons.some(w => !inWeaponRange(w, hex))) fail('A weapon cannot fire into its own hex, beyond range or through blocking terrain.');
+    const target = rangedTargets(state, weapons).find(t => sameHex(t, hex));
+    if (!target) fail('No eligible enemy target or friendly Terran survivors in this hex.');
+    const strength = weapons.reduce((n, w) => n + rangedWeaponStrength(w).attack, 0);
+    const outcomes = target.groups.map(group => {
+      const u = group[0];
+      if (!u.sheltered && (u.hidden || !COMBATANTS.includes(u.type))) return { group, strength, hidden: true };
+      const defense = u.sheltered ? 9 : TYPES[u.type].defense;
+      const column = oddsColumn(strength, defense);
+      if (column < 0) fail('Ranged attack odds must be at least 1:3.');
+      const rolls = combatRolls(u.side === 'terran' ? 'humanoid' : 'terran', column, 0);
+      return { group, strength, defense, odds: ['1:3', '1:2', '1:1', '2:1', '3:1', '4:1', '5:1', '6:1+'][column], modifier: 0, rolls };
+    });
+    return { strength, outcomes };
+  }
+  function rangedAttack(state, attackerIds, hex, rollDie) {
+    const { strength, outcomes } = rangedPreview(state, attackerIds, hex);
+    const results = outcomes.map(({ group, rolls, hidden }) => {
+      // A face-down installation or decoy is indistinguishable from a legal target.
+      if (hidden) return { group, hidden: true };
+      const die = rollDie();
+      if (!Number.isInteger(die) || die < 1 || die > 6) fail('The die must be between 1 and 6.');
+      return { group, die, result: rolls[die - 1].result };
+    });
+    for (const id of attackerIds) unit(state, id).attacked = true;
+    state.firedHexes.push(`${hex.q},${hex.r}`);
+    const summary = results.map(({ group, die, result, hidden }, i) => {
+      const u = group[0];
+      const concealed = !u.sheltered && u.concealed;
+      if (hidden) return `Unit ${i + 1}: concealed`;
+      applyCombatResult(state, group, result);
+      if (concealed && u.side !== state.side) return `Unit ${i + 1}: concealed`;
+      const label = u.sheltered ? 'Garrison' : u.side === 'terran' ? `${TYPES[u.type].label} ${u.squad}${u.unitId}` : `Unit ${i + 1}`;
+      return `${label}${u.side === state.side ? ' (friendly)' : ''}: ${die} ${RESULT_LABELS[result]}`;
+    });
+    state.log.push(`${state.side === 'terran' ? 'Terran' : 'Humanoid'} ranged attack at ${hex.q + 1},${hex.r + 1} (ATK ${strength}): ${summary.join('; ')}.`);
+    checkScenarioOneEarlyEnd(state);
+    if (state.phase !== 'finished') checkScenarioThreeVictory(state);
+    return { strength, results };
+  }
+  const api = { WIDTH, HEIGHT, DIRECTIONS, TYPES, INSTALLATIONS, MOBILE, COMBATANTS,
+    TERRAN_TABLE, ALIEN_TABLE, COLUMNS, terrain, road, distance, moveCost, newGame, assignTerranSquads,
+    setupPlace, shelter, finishSetup, move, finishMovement, attack, finishCombat,
+    scoring, scoreDetails, scenarioThreeObjectives, checkScenarioOneEarlyEnd, checkScenarioThreeVictory, playerView, unitsAt, functional, oddsColumn, combatPreview,
+    canCloseAttack, canFire, inWeaponRange, rangedTargets, finishRanged, rangedPreview, rangedAttack, rangedWeaponStrength,
+    isDropPhase, planMiDrop, dropMiGroup, undoMove, driftVector, potentialDriftArea, lineBlocked, SCENARIOS, RESULT_LABELS,
+    ARACHNID_RULES, createArachnidSetup, complexCells, placeArachnidComplex, combatBrainOwner,
+    tunnelPath, addPrimaryTunnel, addSecondaryTunnel, setupArachnidEngineer,
+    addArachnidPopulation,
+    resolveCombatBrainDestruction,
+    resolveActivatedHng,
+    beginArachnidSpecialFunctionPhase, beginArachnidTunnelRepair, finishArachnidSpecialFunctionPhase,
+    constructArachnidTunnel,
+    reachableArachnidTunnelHexes, reachableEngineerTunnelHexes,
+    isArachnidTunnelHexDestroyed, isArachnidTunnelHexIsolated, destroyArachnidTunnelHex,
+    groundListeningDistance,
+    activateGroundListeningDevice,
+    moveArachnidEngineer, createArachnidBreach, revealArachnidBreach,
+    validateArachnidSetup, arachnidPlayerView };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.GameEngine = api;
+})(globalThis);
+</script>
+  <script>(function (root) {
+  'use strict';
+  const E = root.GameEngine || (typeof require === 'function' && require('./engine.js'));
+  const key = (q, r) => `${q},${r}`;
+  const byDistance = (a, b) => a.distance - b.distance || a.q - b.q || a.r - b.r;
+
+  function setup(view) {
+    if (view.phase !== 'setup' || view.side !== 'humanoid') throw new Error('AI setup is not available.');
+    const candidates = [];
+    for (let q = 0; q < E.WIDTH; q++) {
+      for (let r = 0; r < E.HEIGHT; r++) {
+        const distance = Math.min(...[{ q: 6, r: 3 }, { q: 7, r: 3 }, { q: 6, r: 4 }].map(c => E.distance(c, { q, r })));
+        if (distance <= 18 && !['city', 'rough'].includes(E.terrain(q, r))) candidates.push({ q, r, distance });
+      }
+    }
+    candidates.sort(byDistance);
+    const actions = [], forts = [];
+    for (const u of view.units.filter(u => u.side === 'humanoid' && u.type === 'fort')) {
+      const hex = candidates.shift();
+      forts.push(hex);
+      actions.push({ type: 'place', id: u.id, ...hex });
+    }
+    let warriorIndex = 0;
+    for (const u of view.units.filter(u => u.side === 'humanoid' && u.type !== 'fort')) {
+      const hex = u.type === 'warrior' ? forts[Math.floor(warriorIndex++ / 2) % forts.length] : candidates.shift();
+      actions.push({ type: 'place', id: u.id, ...hex });
+      if (u.type === 'warrior') actions.push({ type: 'shelter', id: u.id });
+    }
+    return actions;
+  }
+  function drops(view) {
+    if (!E.isDropPhase(view)) return [];
+    const squads = new Set(view.units.filter(u => u.side === view.side && u.q === null).map(u => u.squad));
+    const orders = [];
+    for (let r = E.HEIGHT - 2; r >= 0 && orders.length < squads.size; r--) {
+      const start = { q: 2, r };
+      if (E.planMiDrop(view, start, 0).valid) orders.push({ start, direction: 0 });
+    }
+    if (orders.length !== squads.size) throw new Error('No legal launch line for every squad.');
+    return [...squads].sort().map((squad, i) => ({ squad, ...orders[i] }));
+  }
+  function movement(view, id) {
+    if (E.isDropPhase(view)) return [];
+    const u = view.units.find(item => item.id === id);
+    if (!u || u.side !== view.side || !E.MOBILE.includes(u.type) || u.stunned ||
+        ['wounded', 'killed'].includes(u.damage) || u.moved ||
+        (u.side === 'humanoid' && ['worker', 'decoy'].includes(u.type))) return [];
+    const enemies = view.units.filter(v => v.side !== u.side && v.q !== null);
+    let targets;
+    if (u.side === 'terran') {
+      const objectives = enemies.filter(v => v.hidden || E.INSTALLATIONS.includes(v.type));
+      targets = objectives.length ? objectives : enemies.filter(v => E.COMBATANTS.includes(v.type));
+    } else {
+      targets = enemies.filter(v => E.COMBATANTS.includes(v.type) && !['wounded', 'killed'].includes(v.damage));
+    }
+    if (!targets.length || (u.q !== null && targets.some(v => v.q === u.q && v.r === u.r))) return [];
+    const budget = E.TYPES[u.type].move * 2 - u.spent;
+    const visited = new Map(), queue = [];
+    function offer(q, r, cost, path) {
+      if (q < 0 || q >= E.WIDTH || r < 0 || r >= E.HEIGHT || cost > budget) return;
+      const name = key(q, r);
+      if (visited.has(name) && visited.get(name).cost <= cost) return;
+      const entry = { q, r, cost, path };
+      visited.set(name, entry); queue.push(entry);
+    }
+    if (u.q === null) {
+      for (let q = 0; q < E.WIDTH; q++) offer(q, E.HEIGHT - 1, E.moveCost(u.type, null, { q, r: E.HEIGHT - 1 }), [{ q, r: E.HEIGHT - 1 }]);
+    } else {
+      offer(u.q, u.r, 0, []);
+    }
+    while (queue.length) {
+      queue.sort((a, b) => a.cost - b.cost);
+      const here = queue.shift();
+      if (visited.get(key(here.q, here.r)) !== here) continue;
+      for (const [dq, dr] of E.DIRECTIONS) {
+        const next = { q: here.q + dq, r: here.r + dr };
+        offer(next.q, next.r, here.cost + E.moveCost(u.type, here, next), [...here.path, next]);
+      }
+    }
+    const choices = [...visited.values()].filter(hex => {
+      if (!hex.path.length) return u.q !== null;
+      if (u.side !== 'humanoid') return true;
+      return view.units.filter(v => v.side === 'humanoid' && ['warrior', 'worker'].includes(v.type) &&
+        v.id !== u.id && v.q === hex.q && v.r === hex.r).length < 6;
+    }).map(hex => ({ ...hex, distance: Math.min(...targets.map(t => E.distance(hex, t))) }));
+    choices.sort(byDistance);
+    return choices.length ? choices[0].path : [];
+  }
+  function attacks(view) {
+    const groups = new Map();
+    for (const u of view.units) {
+      if (!E.canCloseAttack(u, view.side)) continue;
+      const name = key(u.q, u.r);
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(u);
+    }
+    const result = [];
+    for (const attackers of groups.values()) {
+      const a = attackers[0];
+      const enemies = view.units.filter(u => u.side !== view.side && u.q === a.q && u.r === a.r &&
+        !u.defended && (u.sheltered || E.COMBATANTS.includes(u.type)));
+      const protectedUnits = enemies.filter(u => u.sheltered);
+      const defenders = protectedUnits.length ? protectedUnits : enemies.filter(u => !u.sheltered);
+      if (!defenders.length) continue;
+      const attack = attackers.reduce((n, u) => n + E.TYPES[u.type].attack, 0);
+      const defense = protectedUnits.length ? 9 : defenders.reduce((n, u) => n + E.TYPES[u.type].defense, 0);
+      if (E.oddsColumn(attack, defense) >= 0) result.push({ attackers: attackers.map(u => u.id), defenders: defenders.map(u => u.id) });
+    }
+    return result;
+  }
+  const api = { setup, drops, movement, attacks };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.GameAI = api;
+})(globalThis);
+</script>
+  <script>(function () {
+  'use strict';
+  const E = globalThis.GameEngine, AI = globalThis.GameAI;
+  const $ = id => document.getElementById(id);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  let state = null, selected = null, selectedHex = null, inspectedHex = null, hoveredHex = null, handoff = false, thinking = false, aiError = '', epoch = 0;
+  let dropStart = null, dropDirection = 0, dropSquad = null;
+  let attackSelection = new Set(), defenseSelection = new Set(), activeSquad = 'A';
+  let rangedHex = null;
+  let boardView = null, previousBoardView = null;
+  let groupSelection = new Set(), groupDestination = null;
+  const rollDie = () => Math.floor(Math.random() * 6) + 1;
+  let autoSelectNext = false;
+  let revealMovementUnit = false;
+  const sideName = side => side === 'terran' ? 'Terran' : 'Humanoid';
+  const currentView = () => E.playerView(state, state.mode === 'pve' ? state.humanSide : state.side);
+  const isComputerTurn = () => state.mode === 'pve' && state.side !== state.humanSide && state.phase !== 'finished';
+  const name = u => u.hidden ? (u.sheltered ? 'Protected counter' : 'Concealed counter') : `${E.TYPES[u.type].label} ${u.squad ? unitLabel(u) : u.id.split('-')[1]}`;
+  const position = u => u.q === null ? 'off board' : `${u.q + 1}, ${u.r + 1}`;
+  const isMobile = u => !u.hidden && E.MOBILE.includes(u.type);
+  function unitStatus(u) {
+    if (u.stunned) return { icon: '⚡', label: 'Stunned', className: 'status-stunned' };
+    if (u.damage === 'heavy') return { icon: '◆', label: 'Heavy', className: 'status-heavy' };
+    if (u.damage === 'wounded') return { icon: '✚', label: 'Wounded', className: 'status-wounded' };
+    if (u.damage === 'killed') return { icon: '×', label: 'Killed', className: 'status-killed' };
+    if (u.moved) return { icon: '○', label: 'Moved', className: 'status-moved' };
+    return { icon: '', label: 'Ready', className: 'status-ready' };
+  }
+  function basicValues(u) {
+    if (u.hidden) return 'values concealed';
+    const type = E.TYPES[u.type];
+    const equipment = u.equipment?.length ? ` · EQ ${u.equipment.join('/')}` : '';
+    if (E.COMBATANTS.includes(u.type)) return `ATK ${type.attack} · DFN ${type.defense} · MV ${type.move}${equipment}`;
+    if (u.type === 'fort') return 'DFN 9 · capacity 4';
+    if (E.INSTALLATIONS.includes(u.type)) return `objective · ${type.points} VP`;
+    return `MV ${type.move}${equipment}`;
+  }
+  function unitDetails(panel, view) {
+    const u = view.units.find(v => v.id === selected);
+    if (!u) return;
+    const details = text('section', '', 'unit-details');
+    details.id = 'unit-details';
+    details.append(text('h4', name(u)), text('p', basicValues(u)), text('p', `Position: ${position(u)}`));
+    if (!u.hidden) {
+      details.append(text('p', `Condition: ${u.damage || 'undamaged'}${u.stunned ? ', stunned/disrupted' : ''}${u.sheltered ? ', protected by strongpoint' : ''}`));
+      if (isMobile(u)) details.append(text('p', `Movement remaining: ${E.TYPES[u.type].move - u.spent / 2}`));
+      if (u.type === 'worker') details.append(text('p', 'Workers cannot initiate attacks. Eliminating a worker costs the Terran player 1 victory point.'));
+      if (['heavy', 'wounded', 'killed'].includes(u.damage)) details.append(text('p', 'This unit cannot initiate close-combat attacks.'));
+      else if (u.stunned) details.append(text('p', 'This unit cannot move or attack until its stun/disruption expires.'));
+    } else details.append(text('p', 'Enemy identity and combat values are hidden by the rules.'));
+    panel.append(details);
+  }
+  const text = (tag, value, className) => {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  };
+  function button(label, fn, className) {
+    const node = text('button', label, className);
+    node.type = 'button';
+    node.addEventListener('click', fn);
+    return node;
+  }
+  function showError(message) {
+    $('error').textContent = message;
+    $('error').hidden = !message;
+  }
+  function perform(fn) {
+    try {
+      showError('');
+      fn();
+      render();
+      scheduleComputer();
+    } catch (error) {
+      showError(error instanceof Error ? error.message : String(error));
+    }
+  }
+  function start(mode, side) {
+    epoch++;
+    const scenario = $('scenario-select')?.value || 'one';
+    state = E.newGame(mode, side, scenario);
+    selected = null; selectedHex = null; inspectedHex = null; hoveredHex = null; handoff = false; thinking = false; aiError = '';
+    autoSelectNext = false;
+    dropStart = null; dropDirection = 0; dropSquad = null;
+    attackSelection.clear(); defenseSelection.clear(); rangedHex = null;
+    groupSelection.clear(); groupDestination = null; boardView = null; previousBoardView = null;
+    if ($('overlay-objectives')) $('overlay-objectives').checked = false;
+    if ($('overlay-squads')) $('overlay-squads').checked = false;
+    showError('');
+    render();
+    scheduleComputer();
+  }
+  function setHandoff(previous) {
+    if (state.mode === 'hotseat' && state.phase !== 'finished' && state.side !== previous) handoff = true;
+    selected = null; selectedHex = null; inspectedHex = null;
+    hoveredHex = null;
+    attackSelection.clear(); defenseSelection.clear(); rangedHex = null;
+    groupSelection.clear(); groupDestination = null;
+    if ($('overlay-objectives')) $('overlay-objectives').checked = false;
+    if ($('overlay-squads')) $('overlay-squads').checked = false;
+  }
+  function nextPhase() {
+    const previous = state.side;
+    if (state.phase === 'setup') E.finishSetup(state);
+    else if (state.phase === 'movement') E.finishMovement(state);
+    else if (state.phase === 'ranged') E.finishRanged(state);
+    else if (state.phase === 'combat') E.finishCombat(state);
+    else return;
+    setHandoff(previous);
+  }
+  function svg(tag, attributes) {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
+  function center(q, r) { return { x: 32 + Math.sqrt(3) * 18 * (q + r / 2), y: 29 + 27 * r }; }
+  function fitBoardView() {
+    const board = $('board');
+    if (!board) return;
+    const last = center(E.WIDTH - 1, E.HEIGHT - 1);
+    boardView = { x: 0, y: 0, width: last.x + 35, height: last.y + 35 };
+    previousBoardView = null;
+  }
+  function saveBoardView() {
+    if (!boardView) fitBoardView();
+    previousBoardView = { ...boardView };
+  }
+  function setBoardView(view) {
+    boardView = { ...view };
+    $('board')?.setAttribute('viewBox', `${boardView.x} ${boardView.y} ${boardView.width} ${boardView.height}`);
+  }
+  function zoomBoard(factor, point) {
+    if (!boardView) fitBoardView();
+    saveBoardView();
+    const board = $('board');
+    const rect = board.getBoundingClientRect();
+    const px = point ? point.x - rect.left : rect.width / 2;
+    const py = point ? point.y - rect.top : rect.height / 2;
+    const anchorX = boardView.x + (px / rect.width) * boardView.width;
+    const anchorY = boardView.y + (py / rect.height) * boardView.height;
+    const width = boardView.width * factor;
+    const height = boardView.height * factor;
+    const x = anchorX - (px / rect.width) * width;
+    const y = anchorY - (py / rect.height) * height;
+    setBoardView({ x, y, width, height });
+  }
+  function reachableSteps(view, u) {
+    if (!u || view.phase !== 'movement' || E.isDropPhase(view) || u.side !== view.side || !isMobile(u) || u.stunned ||
+        ['wounded', 'killed'].includes(u.damage) || u.moved) return new Map();
+    const budget = E.TYPES[u.type].move * 2 - u.spent;
+    const visited = new Map();
+    const queue = [];
+    if (u.q === null) {
+      for (let q = 0; q < E.WIDTH; q++) {
+        const destination = { q, r: E.HEIGHT - 1 };
+        const cost = E.moveCost(u.type, null, destination);
+        if (cost <= budget) {
+          const path = [destination];
+          visited.set(`${q},${E.HEIGHT - 1}`, { cost, path });
+          queue.push({ ...destination, cost, path });
+        }
+      }
+    } else {
+      visited.set(`${u.q},${u.r}`, { cost: 0, path: [] });
+      queue.push({ q: u.q, r: u.r, cost: 0, path: [] });
+    }
+    while (queue.length) {
+      queue.sort((a, b) => a.cost - b.cost);
+      const here = queue.shift();
+      for (const [dq, dr] of E.DIRECTIONS) {
+        const next = { q: here.q + dq, r: here.r + dr };
+        if (next.q < 0 || next.q >= E.WIDTH || next.r < 0 || next.r >= E.HEIGHT) continue;
+        const cost = here.cost + E.moveCost(u.type, { q: here.q, r: here.r }, next);
+        if (cost > budget) continue;
+        const key = `${next.q},${next.r}`;
+        const path = [...here.path, next];
+        const known = visited.get(key);
+        if (known && known.cost <= cost) continue;
+        visited.set(key, { cost, path });
+        queue.push({ ...next, cost, path });
+      }
+    }
+    return visited;
+  }
+  function legalSteps(view, u) {
+    const reachable = reachableSteps(view, u);
+    if (!u) return new Set();
+    return new Set([...reachable.keys()].filter(key => u.q === null || key !== `${u.q},${u.r}`));
+  }
+  function terrainInfo(q, r) {
+    const land = E.terrain(q, r);
+    if (land === 'city') return 'City: movement cost 6 for Terrans, 1 for Humanoids; -1 die modifier for city attacks.';
+    if (land === 'rough') return 'Rough: movement cost 6; -1 die modifier when Humanoids defend.';
+    if (land === 'barren') return 'Barren: movement cost 2 for Terrans, 4 for Humanoids.';
+    if (land === 'savanna') return 'Savanna: movement cost 2 for both sides.';
+    return `${land}: no special terrain modifier.`;
+  }
+  function updateHexInspector(view, q, r) {
+    const inspector = $('hex-inspector');
+    if (!inspector) return;
+    inspector.replaceChildren();
+    inspector.append(text('h4', `Hex ${q + 1}, ${r + 1} · ${E.terrain(q, r)}${E.road(q, r) ? ' · Road' : ''}`));
+    inspector.append(text('p', terrainInfo(q, r), 'muted small'));
+    const items = view.units.filter(u => u.q === q && u.r === r);
+    const terrans = items.filter(u => u.side === 'terran');
+    const humanoids = items.filter(u => u.side === 'humanoid');
+    const factionEntries = view.side === 'terran'
+      ? [['Terrans', terrans], ['Humanoids', humanoids]]
+      : [['Humanoids', humanoids], ['Terrans', terrans]];
+    for (const [sideName, sideUnits] of factionEntries) {
+      if (!hoveredHex && sideUnits[0]?.side === view.side) {
+        inspector.append(text('p', `${sideName}:`));
+        for (const u of sideUnits) {
+          const rowButton = button(name(u),
+            () => { selectUnit(u); render(); }, 'inspector-unit-button');
+          rowButton.dataset.unitId = u.id;
+          inspector.append(rowButton);
+        }
+        continue;
+      }
+      const groups = new Map();
+      for (const u of sideUnits) {
+        const key = u.hidden ? (u.sheltered ? 'Protected counter' : 'Concealed counter') : E.INSTALLATIONS.includes(u.type) ? 'Installation' : E.TYPES[u.type].label;
+        groups.set(key, (groups.get(key) || 0) + 1);
+      }
+      const counts = [...groups].map(([label, count]) => `${count} ${label}${count === 1 ? '' : 's'}`);
+      inspector.append(text('p', `${sideName}: ${counts.join(', ') || 'none'}`));
+    }
+    if (view.phase === 'movement' && !E.isDropPhase(view)) {
+      const unit = view.units.find(u => u.id === selected);
+      if (unit && !unit.hidden) {
+        const reachable = reachableSteps(view, unit);
+        const entry = reachable.get(`${q},${r}`);
+        const remaining = (E.TYPES[unit.type].move * 2 - unit.spent) / 2;
+        if (entry) inspector.append(text('p', `Cost ${entry.cost / 2} MP / ${remaining} MP left`, 'movement-preview'));
+        else inspector.append(text('p', 'No legal movement route to this hex.', 'movement-preview muted small'));
+      }
+    }
+    if (view.phase === 'ranged' && attackSelection.size) {
+      const weapons = view.units.filter(u => attackSelection.has(u.id));
+      if (weapons.length) {
+        const targetItems = E.rangedTargets(view, []).filter(hex => hex.q === q && hex.r === r);
+        if (!targetItems.length) inspector.append(text('p', 'No eligible target in this hex.', 'movement-preview muted small'));
+        else {
+          const explanations = weapons.map(weapon => {
+            const spec = E.rangedWeaponStrength(weapon);
+            const distance = E.distance(weapon, { q, r });
+            if (!distance) return 'Cannot fire into own hex';
+            if (distance > spec.range) return `Out of range (${distance}/${spec.range})`;
+            if (E.lineBlocked(weapon, { q, r })) return 'Line of sight blocked';
+            return null;
+          });
+          inspector.append(text('p', [...new Set(explanations.filter(Boolean))].join(' · ') || 'Ranged shot eligible', 'movement-preview'));
+        }
+      }
+    }
+  }
+  function highlightHexUnits(q, r) {
+    document.querySelectorAll('.unit-button[data-unit-id]').forEach(button => {
+      const u = state && state.units.find(item => item.id === button.dataset.unitId);
+      button.classList.toggle('hex-inspected', !!u && u.q === q && u.r === r);
+    });
+  }
+  function onHex(q, r) {
+    if (thinking || isComputerTurn() || handoff || state.phase === 'finished') return;
+    perform(() => {
+      inspectedHex = { q, r };
+      if (state.phase === 'setup' && selected) E.setupPlace(state, selected, q, r);
+      if (E.isDropPhase(state)) {
+        selected = null;
+        if (!dropSquad) return;
+        dropStart = { q, r }; selectedHex = { q, r };
+      } else if (state.phase === 'movement') {
+        const ownHere = currentView().units.filter(u => u.side === state.side && u.q === q && u.r === r && isMobile(u));
+        if (groupSelection.size) {
+          const units = [...groupSelection].map(id => currentView().units.find(u => u.id === id)).filter(Boolean);
+          const common = commonGroupDestinations(currentView(), units);
+          if (!common.has(`${q},${r}`)) {
+            throw new Error('That hex is not a common legal destination for every selected unit.');
+          }
+          groupDestination = { q, r };
+        } else if (selected) {
+          const u = currentView().units.find(item => item.id === selected);
+          const reachable = reachableSteps(currentView(), u);
+          const entry = reachable.get(`${q},${r}`);
+          if (entry?.path.length) {
+            for (const step of entry.path) E.move(state, selected, step.q, step.r);
+            const movedUnit = state.units.find(v => v.id === selected);
+            selectedHex = movedUnit?.q === null ? null : { q: movedUnit.q, r: movedUnit.r };
+            if (autoSelectNext) completeMovement(movedUnit);
+            else if (E.TYPES[movedUnit.type].move * 2 <= movedUnit.spent) movedUnit.moved = true;
+          }
+        } else if (ownHere.length) {
+          selectMovementHex(ownHere);
+        }
+      } else if (state.phase === 'ranged') {
+        const view = currentView();
+        const here = view.units.filter(u => u.q === q && u.r === r);
+        const weapons = view.units.filter(u => attackSelection.has(u.id));
+        if (weapons.length && E.rangedTargets(view, weapons).some(hex => hex.q === q && hex.r === r)) {
+          rangedHex = { q, r };
+        } else {
+          if (!weapons.length) {
+            here.filter(u => E.canFire(u, view.side)).forEach(u => attackSelection.add(u.id));
+          }
+          if (rangedHex && view.units.some(u => attackSelection.has(u.id) && !E.inWeaponRange(u, rangedHex))) rangedHex = null;
+        }
+      } else if (state.phase === 'combat') {
+        const view = currentView();
+        const { attackers, defenders } = combatChoices(view.units.filter(u => u.q === q && u.r === r), view.side);
+        if (attackers.length && defenders.length && (defenders.length === 1 || defenders.every(u => u.sheltered))) {
+          attackSelection.clear(); defenseSelection.clear();
+          attackers.forEach(u => attackSelection.add(u.id));
+          defenders.forEach(u => defenseSelection.add(u.id));
+        }
+      }
+    });
+  }
+  function combatChoices(items, side) {
+    const attackers = items.filter(u => E.canCloseAttack(u, side));
+    // All attackers against one target gives the best possible odds for that target.
+    const strength = attackers.reduce((sum, u) => sum + E.TYPES[u.type].attack, 0);
+    const defenders = items.filter(u => u.side !== side && !u.defended &&
+      (u.sheltered || E.COMBATANTS.includes(u.type)) &&
+      E.oddsColumn(strength, u.sheltered ? 9 : E.TYPES[u.type].defense) >= 0);
+    return { attackers, defenders };
+  }
+  function renderBoard(view) {
+    const board = $('board');
+    board.replaceChildren();
+    const last = center(E.WIDTH - 1, E.HEIGHT - 1);
+    if (!boardView) fitBoardView();
+    board.setAttribute('viewBox', `${boardView.x} ${boardView.y} ${boardView.width} ${boardView.height}`);
+    const active = view.units.find(u => u.id === selected);
+    const legal = legalSteps(view, active);
+    const engagements = new Map();
+    const drop = E.isDropPhase(view) && dropStart ? E.planMiDrop(view, dropStart, dropDirection) : null;
+    const rangedWeapons = view.phase === 'ranged' ? view.units.filter(u => attackSelection.has(u.id)) : [];
+    const rangedTargets = rangedWeapons.length ? E.rangedTargets(view, rangedWeapons) : [];
+    const rangedKeys = new Set(rangedTargets.map(hex => `${hex.q},${hex.r}`));
+    board.dataset.readyOverlay = $('overlay-ready')?.checked ? 'on' : 'off';
+    board.dataset.objectivesOverlay = $('overlay-objectives')?.checked ? 'on' : 'off';
+    board.dataset.squadsOverlay = $('overlay-squads')?.checked ? 'on' : 'off';
+    board.dataset.damageOverlay = $('overlay-damage')?.checked ? 'on' : 'off';
+    for (let r = 0; r < E.HEIGHT; r++) {
+      for (let q = 0; q < E.WIDTH; q++) {
+        const c = center(q, r);
+        const points = Array.from({ length: 6 }, (_, i) => {
+          const angle = Math.PI / 180 * (60 * i - 30);
+          return `${c.x + 18 * Math.cos(angle)},${c.y + 18 * Math.sin(angle)}`;
+        }).join(' ');
+        const classes = ['hex', E.terrain(q, r)];
+        const actingHex = selectedHex;
+        if (actingHex && actingHex.q === q && actingHex.r === r) classes.push('selected');
+        if (drop) {
+          if (drop.launchLine.some(hex => hex.q === q && hex.r === r)) classes.push('drop-line');
+          if (drop.driftArea.some(hex => hex.q === q && hex.r === r)) classes.push('drop-drift');
+        }
+        if (legal.has(`${q},${r}`)) classes.push('legal');
+        const items = view.units.filter(u => u.q === q && u.r === r);
+        if (view.phase === 'ranged') {
+          const shooterCount = items.filter(u => u.side === view.side && attackSelection.has(u.id)).length;
+          if (shooterCount) classes.push('ranged-shooter-origin');
+        }
+        if (rangedKeys.has(`${q},${r}`)) {
+          classes.push('ranged-target');
+          if (rangedHex?.q === q && rangedHex.r === r) classes.push('ranged-selected');
+        }
+        if (state.phase === 'combat') {
+          const { attackers, defenders } = combatChoices(items, view.side);
+          if (attackers.length && defenders.length) {
+            classes.push('combat-ready');
+            engagements.set(`${q},${r}`, { q, r, ready: attackers.length });
+          }
+        }
+        const polygon = svg('polygon', { points, class: classes.join(' '), tabindex: '0',
+          role: 'button', 'aria-label': `Hex ${q + 1}, ${r + 1}, ${E.terrain(q, r)}${E.road(q, r) ? ', road' : ''}` });
+        polygon.addEventListener('click', () => onHex(q, r));
+        polygon.addEventListener('mouseenter', () => { hoveredHex = { q, r }; updateHexInspector(view, q, r); highlightHexUnits(q, r); });
+        polygon.addEventListener('mouseleave', () => { hoveredHex = null; if (inspectedHex) { updateHexInspector(view, inspectedHex.q, inspectedHex.r); highlightHexUnits(inspectedHex.q, inspectedHex.r); } else if (selectedHex) { updateHexInspector(view, selectedHex.q, selectedHex.r); highlightHexUnits(selectedHex.q, selectedHex.r); } else highlightHexUnits(-1, -1); });
+        polygon.addEventListener('focus', () => { hoveredHex = { q, r }; updateHexInspector(view, q, r); highlightHexUnits(q, r); });
+        polygon.addEventListener('blur', () => { hoveredHex = null; if (inspectedHex) { updateHexInspector(view, inspectedHex.q, inspectedHex.r); highlightHexUnits(inspectedHex.q, inspectedHex.r); } else if (selectedHex) { updateHexInspector(view, selectedHex.q, selectedHex.r); highlightHexUnits(selectedHex.q, selectedHex.r); } else highlightHexUnits(-1, -1); });
+        polygon.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onHex(q, r); } });
+        board.append(polygon);
+      }
+    }
+    for (let r = 0; r < E.HEIGHT; r++) for (let q = 0; q < E.WIDTH; q++) {
+      if (!E.road(q, r)) continue;
+      for (const [dq, dr] of [[0, 1], [1, 0]]) {
+        const nq = q + dq, nr = r + dr;
+        if (nq >= E.WIDTH || nr >= E.HEIGHT || !E.road(nq, nr)) continue;
+        if (!((q === 6 && nq === 6) || (r === 7 && nr === 7))) continue;
+        const a = center(q, r), b = center(nq, nr);
+        board.append(svg('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'road-line' }));
+      }
+    }
+    for (let r = 0; r < E.HEIGHT; r++) for (let q = 0; q < E.WIDTH; q++) {
+      const c = center(q, r);
+      const land = E.terrain(q, r);
+      if (land === 'city') {
+        const g = svg('g', { class: 'terrain-detail' });
+        const buildings = [
+          { x: c.x - 10, y: c.y - 2, w: 5, h: 7 },
+          { x: c.x - 4, y: c.y - 7, w: 6, h: 12 },
+          { x: c.x + 3, y: c.y - 4, w: 5, h: 9 },
+          { x: c.x + 9, y: c.y - 9, w: 4, h: 14 },
+        ];
+        for (const building of buildings) {
+          g.append(svg('rect', { x: building.x, y: building.y, width: building.w, height: building.h, class: 'terrain-detail city-building' }));
+          for (let windowRow = 0; windowRow < 2; windowRow++) {
+            g.append(svg('rect', { x: building.x + 2, y: building.y + 2 + windowRow * 4, width: 1.5, height: 1.5, class: 'terrain-detail city-window' }));
+            if (building.w >= 7) g.append(svg('rect', { x: building.x + building.w - 3.5, y: building.y + 2 + windowRow * 4, width: 1.5, height: 1.5, class: 'terrain-detail city-window' }));
+          }
+        }
+        board.append(g);
+      } else if (land === 'rough') {
+        const g = svg('g', { class: 'terrain-detail' });
+        g.append(svg('polygon', { points: `${c.x - 12},${c.y + 5} ${c.x - 6},${c.y - 8} ${c.x},${c.y + 5}`, class: 'terrain-detail rock' }));
+        g.append(svg('polygon', { points: `${c.x + 1},${c.y + 6} ${c.x + 8},${c.y - 5} ${c.x + 13},${c.y + 6}`, class: 'terrain-detail rock' }));
+        board.append(g);
+      }
+    }
+    if ($('overlay-objectives')?.checked) {
+      for (const u of view.units.filter(unit => unit.alive && E.INSTALLATIONS.includes(unit.type) && unit.q !== null)) {
+        const c = center(u.q, u.r);
+        const marker = svg('text', { x: c.x, y: c.y - 14, class: 'objective-marker', 'aria-label': 'Objective' });
+        marker.textContent = '◆';
+        board.append(marker);
+      }
+    }
+    for (let r = 0; r < E.HEIGHT; r++) for (let q = 0; q < E.WIDTH; q++) {
+      const c = center(q, r), items = view.units.filter(u => u.q === q && u.r === r);
+      if (!items.length) continue;
+      for (const side of ['terran', 'humanoid']) {
+        const sideUnits = items.filter(u => u.side === side);
+        if (!sideUnits.length) continue;
+        const g = svg('g', { class: 'counter' });
+        const x = c.x - 14;
+        const y = c.y + (side === 'terran' ? -13 : 1);
+        const visibleTypes = new Map();
+        let hiddenCount = 0;
+        for (const u of sideUnits) {
+          if (u.hidden) hiddenCount++;
+          else visibleTypes.set(u.type, (visibleTypes.get(u.type) || 0) + 1);
+        }
+        const status = unitStatus(sideUnits.find(u => u.stunned || u.damage || u.moved) || sideUnits[0]);
+        const selectedUnit = sideUnits.some(u => u.id === selected);
+        const selectedShooterCount = view.phase === 'ranged'
+          ? sideUnits.filter(u => u.side === view.side && attackSelection.has(u.id)).length
+          : 0;
+        const hasSelectedShooter = view.phase === 'ranged'
+          && sideUnits.some(u => attackSelection.has(u.id));
+        const fill = side === 'terran' ? '#315c7c' : '#873f38';
+        const redStatus = ['status-stunned', 'status-heavy', 'status-wounded', 'status-killed'].includes(status.className);
+        const stroke = status.className === 'status-moved' ? '#d9e6ef' : redStatus ? '#df6a61' : '#f2e7c8';
+        const rect = svg('rect', { x, y, width: 28, height: 12, rx: 3, fill, stroke, 'stroke-width': redStatus || status.className === 'status-moved' ? '1.4' : '.8' });
+        const counterClasses = [];
+        if (redStatus) counterClasses.push('damage-counter');
+        if (selectedUnit) counterClasses.push('selected-counter');
+        if (counterClasses.length) rect.setAttribute('class', counterClasses.join(' '));
+        if (status.className === 'status-moved') rect.setAttribute('stroke-dasharray', '2 2');
+        if (hasSelectedShooter && selectedShooterCount) {
+          const highlight = svg('rect', {
+            x: x - 2, y: y - 2, width: 32, height: 16, rx: 5,
+            fill: 'none', stroke: '#a7ffcf', 'stroke-width': '2',
+            class: 'ranged-shooter-counter',
+          });
+          highlight.setAttribute('aria-label', `Selected ranged shooter${selectedShooterCount === 1 ? '' : 's'}: ${selectedShooterCount}`);
+          highlight.setAttribute('role', 'img');
+          g.append(highlight);
+        }
+        g.append(rect);
+        const glyphX = x + 5, glyphY = y + 7;
+        const typeSymbol = visibleTypes.size === 1 ? ({ command: '◆', scout: '◆', marauder: '▰', warrior: '▲', worker: '●', heavyBeam: '╳', heavyMissile: '╳', fort: '▥' }[visibleTypes.keys().next().value] || '•') : '▦';
+        g.append(svg('text', { x: glyphX, y: glyphY, class: 'stack-glyph' }));
+        const glyph = g.lastChild; glyph.textContent = typeSymbol;
+        const count = svg('text', { x: x + 20, y: glyphY });
+        count.textContent = String(sideUnits.length);
+        g.append(count);
+        if (hiddenCount) {
+          const hidden = svg('text', { x: x + 26, y: glyphY, class: 'concealment-glyph' });
+          hidden.textContent = '?';
+          g.append(hidden);
+        }
+        if ($('overlay-squads')?.checked) {
+          const squads = [...new Set(sideUnits.filter(u => u.squad).map(u => u.squad))].sort();
+          if (squads.length) {
+            const squadLabel = svg('text', { x: x + 2, y: y - 2, class: 'squad-marker' });
+            squadLabel.textContent = squads.join('/');
+            g.append(squadLabel);
+          }
+        }
+        if (side === view.side) {
+          const ready = view.phase === 'combat' ? engagements.get(`${q},${r}`)?.ready ?? 0 :
+            sideUnits.filter(u => !u.moved && !u.stunned && !['wounded', 'killed', 'heavy'].includes(u.damage)).length;
+          const fraction = svg('text', { x: x + 14, y: y + 11, class: 'stack-ready' });
+          fraction.textContent = `${ready}/${sideUnits.length}`;
+          g.append(fraction);
+        }
+        board.append(g);
+      }
+    }
+    return [...engagements.values()];
+  }
+  function unitLabel(u) {
+    if (u.squad && u.unitId) return `${u.squad}${u.unitId}`;
+    return u.id.match(/(\d+)$/)?.[1] || u.id;
+  }
+  function unitNumber(u) { return unitLabel(u); }
+  function compactUnitName(u) {
+    if (u.hidden) return u.sheltered ? 'Protected counter' : 'Concealed counter';
+    return `${E.TYPES[u.type].label} #${unitNumber(u)}`;
+  }
+  function squadOrder(a, b) {
+    return a.squad.localeCompare(b.squad) || Number(a.unitId) - Number(b.unitId);
+  }
+  function renderForceRoster(view) {
+    const panel = $('force-panel-content');
+    if (!panel) return;
+    panel.replaceChildren();
+    $('force-panel-title').textContent = state.phase === 'setup' ? 'Deployment roster' : 'Force roster';
+    if (thinking || isComputerTurn()) {
+      panel.append(text('p', 'Computer acting. Force details are held private.', 'panel-intro'));
+      return;
+    }
+    if (state.phase === 'finished') {
+      panel.append(text('p', 'Final force state', 'panel-intro'));
+    }
+    if (state.phase === 'setup') {
+      addUnits(panel, view.units.filter(u => u.side === 'humanoid'), view);
+    } else if (view.side === 'terran') {
+      if (state.phase === 'movement' || E.isDropPhase(view)) {
+        addUnits(panel, view.units.filter(u => u.side === 'terran' && (E.isDropPhase(view) || isMobile(u))), view);
+      } else {
+        addUnits(panel, view.units.filter(u => u.side === 'terran'), view);
+      }
+    } else {
+    }
+  }
+  function addUnits(panel, units, view) {
+    const list = text('div', '', 'unit-list');
+    if (view.side === 'terran' && units.some(u => u.squad)) {
+      const otherUnits = units.filter(u => !u.squad);
+      const squadTabs = text('div', '', 'squad-tabs');
+      const presentSquads = [...new Set(units.filter(u => u.squad).map(u => u.squad))].sort();
+      if (!presentSquads.includes(activeSquad)) activeSquad = presentSquads[0];
+      for (const squad of presentSquads) {
+        const squadUnits = units.filter(u => u.squad === squad);
+        const ready = squadUnits.filter(u => !u.moved && !u.stunned && !['wounded', 'killed', 'heavy'].includes(u.damage)).length;
+        const tab = button(`${squad} ${ready}/${squadUnits.length}`, () => { activeSquad = squad; render(); }, `squad-tab${activeSquad === squad ? ' active' : ''}`);
+        tab.title = `Squad ${squad}: ${ready} ready of ${squadUnits.length}`;
+        tab.addEventListener('mouseenter', () => {
+          document.querySelectorAll('.unit-button[data-unit-id]').forEach(item => {
+            const unit = state.units.find(u => u.id === item.dataset.unitId);
+            item.classList.toggle('hex-inspected', !!unit && unit.squad === squad);
+          });
+        });
+        squadTabs.append(tab);
+      }
+      panel.append(squadTabs);
+      units = units.filter(u => u.squad === activeSquad).sort(squadOrder);
+      const sectionGroups = new Map();
+      for (const u of units) {
+        const key = u.squad ? `Squad ${u.squad}` : 'Unsectioned';
+        if (!sectionGroups.has(key)) sectionGroups.set(key, []);
+        sectionGroups.get(key).push(u);
+      }
+      for (const [heading, group] of sectionGroups) {
+        const row = text('div', '', 'unit-row');
+        row.append(text('strong', heading));
+        for (const u of group) {
+          const status = unitStatus(u);
+          const item = button(`${status.icon ? `${status.icon} ` : ''}${E.TYPES[u.type].label} ${unitLabel(u)} · ${basicValues(u)} · ${status.label}${u.q === null ? ' · unplaced' : ''}`,
+            () => { selected = u.id; if (u.q !== null) selectedHex = { q: u.q, r: u.r }; render(); },
+            `unit-button unit-mini ${status.className}${selected === u.id ? ' active' : ''}`);
+          item.dataset.unitId = u.id;
+          item.addEventListener('mouseenter', () => { if (u.q !== null) { hoveredHex = { q: u.q, r: u.r }; highlightHexUnits(u.q, u.r); } });
+          item.addEventListener('mouseleave', () => { hoveredHex = null; highlightHexUnits(-1, -1); });
+          row.append(item);
+        }
+        list.append(row);
+      }
+      if (!units.length) list.append(text('p', 'No counters available.', 'muted small'));
+      panel.append(list);
+      if (otherUnits.length) addUnits(panel, otherUnits, view);
+      return;
+    }
+    const ordered = view.side === 'terran'
+      ? [...units].sort((a, b) => ({ command: 0, scout: 1, marauder: 2 }[a.type] ?? 99) - ({ command: 0, scout: 1, marauder: 2 }[b.type] ?? 99))
+      : units;
+    const groups = new Map();
+    for (const u of ordered) {
+      const key = u.hidden ? (u.sheltered ? 'protected' : 'concealed') : E.INSTALLATIONS.includes(u.type) ? 'installation' : u.type;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(u);
+    }
+    for (const [keyLabel, group] of groups) {
+      const first = group[0];
+      const row = text('div', '', 'unit-row');
+      const heading = keyLabel === 'installation' ? 'Installation' : compactUnitName(first).replace(/ #[A-F]?\d+$/, '');
+      row.append(text('strong', heading));
+      for (const u of group) {
+        const status = unitStatus(u);
+        const item = button(`${status.icon ? `${status.icon} ` : ''}${compactUnitName(u)} · ${basicValues(u)} · ${status.label}${u.q === null ? ' · unplaced' : ''}`,
+          () => { selected = u.id; if (u.q !== null) selectedHex = { q: u.q, r: u.r }; render(); },
+          `unit-button unit-mini ${status.className}${selected === u.id ? ' active' : ''}`);
+        item.dataset.unitId = u.id;
+        row.append(item);
+      }
+      list.append(row);
+    }
+    if (!units.length) list.append(text('p', 'No counters available.', 'muted small'));
+    panel.append(list);
+  }
+  function renderSetup(panel, view) {
+    panel.append(text('p', 'Choose a counter, then click a hex to place or reposition it. Select a placed unit to shelter it in a strongpoint. A suggested setup replaces your current deployment.', 'panel-intro'));
+    const controls = text('div', '', 'panel-buttons');
+    controls.append(button('Use suggested setup', () => perform(() => {
+      const draft = structuredClone(state);
+      for (const u of draft.units.filter(v => v.side === 'humanoid')) {
+        u.q = null; u.r = null; u.sheltered = false; u.shelterRevealed = false;
+      }
+      for (const action of AI.setup(E.playerView(draft, 'humanoid'))) {
+        if (action.type === 'place') E.setupPlace(draft, action.id, action.q, action.r);
+        else E.shelter(draft, action.id, true);
+      }
+      state = draft; selected = null; selectedHex = null;
+    })));
+    const current = view.units.find(u => u.id === selected);
+    if (current && ['warrior', 'worker'].includes(current.type) && current.q !== null) {
+      controls.append(button(current.sheltered ? 'Leave strongpoint' : 'Enter strongpoint',
+        () => perform(() => E.shelter(state, current.id, !current.sheltered))));
+    }
+    panel.append(controls);
+    const unplaced = view.units.filter(u => u.side === 'humanoid' && u.q === null).length;
+    panel.append(text('p', `${unplaced} counters remaining to place`, 'muted small'));
+  }
+  function selectUnit(u) {
+    selected = u.id;
+    selectedHex = u.q === null ? null : { q: u.q, r: u.r };
+    groupSelection.clear();
+    groupDestination = null;
+    if (state.phase === 'movement') {
+      activeSquad = u.squad || activeSquad;
+      revealMovementUnit = true;
+    }
+  }
+  function selectMovementHex(units) {
+    selectUnit(units[0]);
+  }
+  function eligibleMovementUnits(view) {
+    const eligible = view.units.filter(u => u.side === view.side && isMobile(u) &&
+      !u.moved && !u.stunned && !['wounded', 'killed', 'heavy'].includes(u.damage));
+    return view.side === 'terran' ? eligible.sort(squadOrder) : eligible;
+  }
+  function selectMovementUnit(view, direction) {
+    if (thinking || isComputerTurn() || state.phase !== 'movement') return;
+    const eligible = eligibleMovementUnits(view);
+    if (!eligible.length) { showError('No eligible unit remains.'); return; }
+    const index = eligible.findIndex(u => u.id === selected);
+    const nextIndex = index < 0 ? (direction > 0 ? 0 : eligible.length - 1) :
+      (index + direction + eligible.length) % eligible.length;
+    selectUnit(eligible[nextIndex]);
+    render();
+  }
+  function commonGroupDestinations(view, units) {
+    if (units.length < 2) return new Map();
+    const firstType = units[0].type;
+    if (units.some(u => u.side !== view.side || u.type !== firstType || u.moved || u.stunned ||
+      ['wounded', 'killed', 'heavy'].includes(u.damage))) return new Map();
+    const maps = units.map(u => reachableSteps(view, u));
+    const common = new Map();
+    for (const [key, entry] of maps[0]) {
+      if (maps.every(map => map.has(key))) {
+        const destination = { q: Number(key.split(',')[0]), r: Number(key.split(',')[1]) };
+        const otherAtDestination = view.units.filter(u =>
+          u.alive && u.q === destination.q && u.r === destination.r &&
+          !units.some(selectedUnit => selectedUnit.id === u.id));
+        if (units[0].side === 'humanoid' &&
+          otherAtDestination.filter(u => ['warrior', 'worker'].includes(u.type)).length +
+            units.length > 6) continue;
+        common.set(key, units.map(u => ({
+          id: u.id,
+          name: name(u),
+          cost: maps.find(map => map.has(key)).get(key).cost / 2,
+          path: maps.find(map => map.has(key)).get(key).path,
+        })));
+      }
+    }
+    return common;
+  }
+  function completeMovement(unit) {
+    if (autoSelectNext) {
+      const eligible = eligibleMovementUnits(currentView());
+      const index = eligible.findIndex(u => u.id === unit.id);
+      const next = eligible[index + 1] || eligible[0];
+      if (next && next.id !== unit.id) selectUnit(next);
+      else selected = null;
+    }
+    unit.moved = true;
+    if (state.currentMove === unit.id) state.currentMove = null;
+  }
+  function holdPosition() {
+    if (thinking || isComputerTurn() || handoff || state.phase !== 'movement') return;
+    const eligible = eligibleMovementUnits(currentView());
+    const index = eligible.findIndex(u => u.id === selected);
+    if (index < 0) { showError('Select a ready unit to hold position.'); return; }
+    if (eligible[index].q === null) { showError('Deploy this unit before holding position.'); return; }
+    perform(() => completeMovement(state.units.find(u => u.id === selected)));
+  }
+  function renderMovement(panel, view) {
+    if (E.isDropPhase(view)) {
+      const troops = view.units.filter(u => u.side === 'terran');
+      const pending = troops.filter(u => u.q === null);
+      if (!pending.some(u => u.squad === dropSquad)) dropSquad = pending.map(u => u.squad).sort()[0] || null;
+      panel.append(text('h4', 'Squad drop', 'subheading'));
+      panel.append(text('p', dropSquad ? `Squad ${dropSquad}: select a start hex, choose a direction and review the drift area before dropping.` : 'All squads dropped. Finish movement to end the Terran segment.', 'muted small'));
+      const squads = text('div', '', 'panel-buttons squad-drop-tabs');
+      for (const squad of [...new Set(troops.map(u => u.squad))].sort()) {
+        const dropped = !pending.some(u => u.squad === squad);
+        const label = dropped ? `Squad ${squad} · dropped` : `Squad ${squad}`;
+        const tab = button(label, () => perform(() => { dropSquad = squad; }), `${dropSquad === squad ? 'primary ' : ''}${dropped ? 'dropped-squad' : ''}`);
+        tab.disabled = dropped;
+        squads.append(tab);
+      }
+      panel.append(squads);
+      const directions = text('div', '', 'panel-buttons drop-directions');
+      const arrowLabels = ['→', '↘', '↙', '←', '↖', '↗'];
+      for (let i = 0; i < 6; i++) directions.append(button(arrowLabels[i], () => perform(() => {
+        dropDirection = i;
+      }), `drop-arrow${dropDirection === i ? ' primary' : ''}`));
+      if (dropSquad) panel.append(directions);
+      if (dropStart && dropSquad) {
+        const plan = E.planMiDrop(state, dropStart, dropDirection);
+        panel.append(text('p', plan.valid ? 'Section launch line valid; drift area previewed.' : 'Launch line or drift is outside eligible terrain.', plan.valid ? 'muted small' : 'error'));
+        if (plan.valid) panel.append(button('Drop section', () => perform(() => {
+          E.dropMiGroup(state, dropStart, dropDirection, dropSquad);
+          dropStart = null; dropDirection = 0; selectedHex = null;
+        }), 'primary'));
+      }
+      return;
+    }
+    const help = text('p', '', 'panel-intro');
+    help.title = 'Movement: choose a unit, then click any green reachable hex. Changing units completes the previous unit\'s movement.';
+    panel.append(help);
+    const current = view.units.find(u => u.id === selected);
+    if (current && isMobile(current)) {
+      panel.append(text('p', `${name(current)}: ${(E.TYPES[current.type].move * 2 - current.spent) / 2} movement points remaining`, 'muted small'));
+      if (current.side === 'humanoid' && ['warrior', 'worker'].includes(current.type) && current.q !== null) {
+        const controls = text('div', '', 'panel-buttons');
+        controls.append(button(current.sheltered ? 'Leave strongpoint' : 'Enter strongpoint',
+          () => perform(() => E.shelter(state, current.id, !current.sheltered))));
+        panel.append(controls);
+      }
+    }
+    const movementControls = text('div', '', 'panel-buttons movement-controls');
+    const auto = document.createElement('label');
+    auto.className = 'check-row';
+    const autoInput = document.createElement('input');
+    autoInput.type = 'checkbox';
+    autoInput.checked = autoSelectNext;
+    autoInput.addEventListener('change', () => { autoSelectNext = autoInput.checked; });
+    auto.title = 'Clicking a destination ends this unit’s movement and selects the next ready unit in roster order.';
+    auto.append(autoInput, text('span', 'Auto-select next'));
+    movementControls.append(auto);
+    movementControls.append(button('Previous unit', () => selectMovementUnit(view, -1)));
+    movementControls.append(button('Next unit', () => selectMovementUnit(view, 1)));
+    movementControls.append(button('Hold position', holdPosition));
+    movementControls.append(button('Undo move', () => { if (selected) perform(() => E.undoMove(state, selected)); }));
+    movementControls.append(button('Locate selected', () => {
+      const unit = currentView().units.find(u => u.id === selected);
+      if (unit?.q !== null) { selectedHex = { q: unit.q, r: unit.r }; render(); }
+    }));
+    panel.append(movementControls);
+    if (current?.q !== null && current) {
+      const stackUnits = view.units.filter(u => u.side === view.side && u.q === current.q && u.r === current.r &&
+        isMobile(u) && !u.moved && !u.stunned && !['wounded', 'killed', 'heavy'].includes(u.damage));
+      if (stackUnits.length > 1) {
+        panel.append(text('h4', 'Compatible group preview', 'subheading'));
+        const groupRows = text('div', '', 'panel-buttons');
+        for (const u of stackUnits) {
+          const row = document.createElement('label');
+          row.className = 'check-row';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.checked = groupSelection.has(u.id);
+          input.addEventListener('change', () => {
+            if (input.checked) groupSelection.add(u.id); else groupSelection.delete(u.id);
+            groupDestination = null;
+            render();
+          });
+          row.append(input, text('span', `${name(u)} · ${E.TYPES[u.type].move - u.spent / 2} MP`));
+          groupRows.append(row);
+        }
+        panel.append(groupRows);
+        const units = [...groupSelection].map(id => view.units.find(u => u.id === id)).filter(Boolean);
+        const common = commonGroupDestinations(view, units);
+        if (units.length >= 2) {
+          if (common.size) {
+            panel.append(text('p', 'Common destinations (preview only):', 'muted small'));
+            const destinations = text('div', '', 'panel-buttons');
+            for (const [key] of common) {
+              const [q, r] = key.split(',').map(Number);
+              destinations.append(button(`Hex ${q + 1}, ${r + 1}`, () => {
+                groupDestination = { q, r };
+                inspectedHex = { q, r };
+                render();
+              }, groupDestination?.q === q && groupDestination.r === r ? 'primary' : ''));
+            }
+            panel.append(destinations);
+          } else panel.append(text('p', 'No compatible common destination.', 'muted small'));
+        } else panel.append(text('p', 'Choose at least two compatible units.', 'muted small'));
+        if (groupDestination && units.length >= 2) {
+          const sequence = common.get(`${groupDestination.q},${groupDestination.r}`);
+          if (sequence) {
+            panel.append(text('h4', 'Individual move sequence', 'subheading'));
+            sequence.forEach((step, index) => panel.append(text('p',
+              `${index + 1}. ${step.name} · ${step.cost} MP`, 'muted small')));
+            panel.append(button('Move group in sequence', () => perform(() => {
+              for (const step of sequence) {
+                const unit = state.units.find(u => u.id === step.id);
+                if (!unit || unit.moved) continue;
+                for (const next of step.path) E.move(state, step.id, next.q, next.r);
+                unit.moved = true;
+              }
+              state.currentMove = null;
+              groupDestination = null;
+              groupSelection.clear();
+              if (autoSelectNext) completeMovement(state.units.find(u => u.id === sequence.at(-1).id));
+              else selected = null;
+            }), 'primary'));
+          }
+        }
+      }
+    }
+    if (revealMovementUnit) {
+      revealMovementUnit = false;
+      const card = $('force-panel-content').querySelector('.unit-button.active');
+      if (card && window.matchMedia('(min-width: 901px)').matches) {
+        $('unit-details').scrollIntoView({ block: 'nearest' });
+        card.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+  function checkbox(panel, label, ids, selection, onChange, selectedClass) {
+    const row = document.createElement('label');
+    row.className = 'check-row';
+    if (selectedClass) row.classList.toggle(selectedClass, ids.every(id => selection.has(id)));
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = ids.every(id => selection.has(id));
+    input.addEventListener('change', () => {
+      for (const id of ids) input.checked ? selection.add(id) : selection.delete(id);
+      if (selectedClass) row.classList.toggle(selectedClass, ids.every(id => selection.has(id)));
+      onChange?.();
+      updateCombatPreview();
+      updateRangedPreview();
+    });
+    row.append(input, text('span', label));
+    panel.append(row);
+  }
+  function updateCombatPreview() {
+    const panel = $('combat-preview');
+    if (!panel) return;
+    panel.replaceChildren(text('h4', 'Before you roll'));
+    const roll = $('roll-attack');
+    roll.disabled = true;
+    if (!attackSelection.size || !defenseSelection.size) {
+      panel.setAttribute('title', 'Select attackers and defenders to see odds and possible outcomes.');
+      panel.append(text('p', 'No preview'));
+      return;
+    }
+    let preview;
+    try {
+      preview = E.combatPreview(currentView(), [...attackSelection], [...defenseSelection]);
+    } catch (error) {
+      panel.append(text('p', error.message));
+      return;
+    }
+    roll.disabled = false;
+    panel.setAttribute('title', 'Odds are calculated from selected attack and defense strengths. Terrain modifies the die result. Hovering shows the explanation; no die has been rolled.');
+    showCombatOutcomes(panel, preview);
+  }
+  function showCombatOutcomes(panel, preview) {
+    panel.append(text('p', `Attack ${preview.strength} · Defense ${preview.defense} · Odds ${preview.odds}`));
+    panel.append(text('p', `Terrain modifier: ${preview.modifier >= 0 ? '+' : ''}${preview.modifier}`));
+    const counts = new Map();
+    for (const { result } of preview.rolls) counts.set(result, (counts.get(result) || 0) + 1);
+    const summary = [...counts].sort((a, b) => b[1] - a[1]).map(([result, count]) => `${E.RESULT_LABELS[result]}: ${count}/6 (${(count / 6 * 100).toFixed(1)}%)`).join(' · ');
+    panel.append(text('p', summary));
+    const table = document.createElement('table');
+    const header = document.createElement('tr');
+    header.append(text('th', 'Die roll'), text('th', 'Defender result'));
+    table.append(header);
+    for (const { die, result } of preview.rolls) {
+      const row = document.createElement('tr');
+      row.append(text('td', String(die)), text('td', E.RESULT_LABELS[result]));
+      table.append(row);
+    }
+    panel.append(table);
+  }
+  function updateRangedPreview() {
+    const panel = $('ranged-preview');
+    if (!panel) return;
+    panel.replaceChildren(text('h4', 'Ranged preview'));
+    const roll = $('roll-ranged');
+    if (roll) roll.disabled = true;
+    if (!attackSelection.size || !rangedHex) {
+      panel.append(text('p', 'Select weapons and one target hex.'));
+      return;
+    }
+    let preview;
+    try {
+      preview = E.rangedPreview(currentView(), [...attackSelection], rangedHex);
+    } catch (error) {
+      panel.append(text('p', error.message));
+      return;
+    }
+    if (roll) roll.disabled = false;
+    panel.title = 'Combined fire applies at full strength to each target. Each result uses a separate roll.';
+    for (const outcome of preview.outcomes) {
+      panel.append(text('h4', rangedTargetLabel(outcome.group)));
+      if (outcome.hidden) panel.append(text('p', `Attack ${preview.strength} · Defense and odds concealed`));
+      else showCombatOutcomes(panel, outcome);
+    }
+  }
+  function rangedTargetLabel(group) {
+    const u = group[0];
+    const label = u.sheltered ? `Strongpoint garrison (${group.length})` : name(u);
+    return u.side === state.side ? `Friendly fire: ${label}` : label;
+  }
+  function renderRanged(panel, view) {
+    const help = text('p', '', 'panel-intro');
+    help.title = 'Ranged phase: select a heavy weapon and one hex of targets within range. Each weapon fires at one target hex per phase.';
+    panel.append(help);
+    const attackers = view.units.filter(u => E.canFire(u, view.side));
+    panel.append(text('h4', 'Ranged weapons', 'subheading'));
+    for (const u of attackers) {
+      const weapon = E.rangedWeaponStrength(u);
+      const eligibleTargets = E.rangedTargets(view, [u]);
+      checkbox(panel, `${name(u)} · ${u.q === null ? 'off board' : `${u.q + 1},${u.r + 1}`} · range ${weapon.range} · attack ${weapon.attack}${eligibleTargets.length ? '' : ' · no eligible target'}`, [u.id], attackSelection, () => {
+        refreshTargets();
+        renderBoard(view);
+      }, 'ranged-shooter');
+    }
+    if (!attackers.length) panel.append(text('p', 'No eligible ranged weapons.', 'muted small'));
+    panel.append(text('h4', 'Targets · choose one hex', 'subheading'));
+    const targets = document.createElement('div');
+    panel.append(targets);
+    function refreshTargets() {
+      targets.replaceChildren();
+      const selectedWeapons = attackers.filter(u => attackSelection.has(u.id));
+      const hexes = selectedWeapons.length ? E.rangedTargets(view, selectedWeapons) : [];
+      if (!hexes.some(h => h.q === rangedHex?.q && h.r === rangedHex.r)) rangedHex = null;
+      for (const { q, r, groups } of hexes) {
+        const row = text('label', '', 'check-row ranged-hex');
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'ranged-hex';
+        input.checked = rangedHex?.q === q && rangedHex.r === r;
+        input.addEventListener('change', () => {
+          rangedHex = { q, r };
+          renderBoard(view);
+          updateRangedPreview();
+        });
+        const contents = document.createElement('span');
+        contents.append(text('strong', `Hex ${q + 1}, ${r + 1}`));
+        for (const group of groups) {
+          const u = group[0];
+          const defense = u.sheltered ? 9 : u.hidden ? '?' : E.TYPES[u.type].defense;
+          contents.append(text('span', `${rangedTargetLabel(group)} · DFN ${defense}`, u.side === view.side ? 'friendly-fire' : 'muted'));
+        }
+        row.append(input, contents);
+        targets.append(row);
+      }
+      if (!hexes.length) targets.append(text('p', selectedWeapons.length
+        ? 'No target hex is reachable by all selected weapons.' : 'Select a weapon to see eligible targets.', 'muted small'));
+    }
+    refreshTargets();
+    const actions = text('div', '', 'panel-buttons');
+    const roll = button('Roll ranged attack', () => perform(() => {
+      E.rangedAttack(state, [...attackSelection], rangedHex, rollDie);
+      attackSelection.clear(); rangedHex = null;
+    }), 'primary');
+    roll.id = 'roll-ranged';
+    actions.append(roll);
+    const preview = text('section', '', 'ranged-preview combat-preview');
+    preview.id = 'ranged-preview';
+    preview.setAttribute('aria-live', 'polite');
+    panel.append(actions, preview);
+    updateRangedPreview();
+  }
+  function renderCombat(panel, view) {
+    const help = text('p', '', 'panel-intro');
+    help.title = 'Combat: select a red outlined hex, choose attackers and defenders, then roll. Protected defenders are selected as a group.';
+    panel.append(help);
+    const contextHex = inspectedHex || selectedHex;
+    if (!contextHex) { panel.append(text('p', 'Select a hex to inspect it.', 'muted small')); return; }
+    const here = view.units.filter(u => u.q === contextHex.q && u.r === contextHex.r);
+    const { attackers, defenders } = combatChoices(here, view.side);
+    if (!attackers.length || !defenders.length) {
+      panel.append(text('h4', `Hex ${contextHex.q + 1}, ${contextHex.r + 1}`, 'subheading'));
+      return;
+    }
+    panel.append(text('h4', 'Attackers', 'subheading'));
+    for (const u of attackers) checkbox(panel, `${name(u)} · attack ${E.TYPES[u.type].attack}`, [u.id], attackSelection);
+    panel.append(text('h4', 'Defenders', 'subheading'));
+    const protectedUnits = defenders.filter(u => u.sheltered);
+    if (protectedUnits.length) checkbox(panel, `Strongpoint garrison (${protectedUnits.length} counters) · defense 9`,
+      protectedUnits.map(u => u.id), defenseSelection);
+    for (const u of defenders.filter(u => !u.sheltered)) {
+      checkbox(panel, `${name(u)} · defense ${E.TYPES[u.type].defense}`, [u.id], defenseSelection);
+    }
+    const actions = text('div', '', 'panel-buttons');
+    const roll = button('Roll and attack', () => perform(() => {
+      E.attack(state, [...attackSelection], [...defenseSelection], Math.floor(Math.random() * 6) + 1);
+      attackSelection.clear(); defenseSelection.clear();
+    }), 'primary');
+    roll.id = 'roll-attack';
+    actions.append(roll);
+    const preview = text('section', '', 'combat-preview');
+    preview.id = 'combat-preview';
+    preview.setAttribute('aria-live', 'polite');
+    panel.append(actions);
+    panel.append(preview);
+    panel.append(text('h4', `Hex ${contextHex.q + 1}, ${contextHex.r + 1}`, 'subheading'));
+    addUnits(panel, here, view);
+    updateCombatPreview();
+  }
+  function render() {
+    $('welcome').hidden = !!state;
+    $('game').hidden = !state;
+    $('handoff').hidden = !handoff;
+    if (!state) return;
+    $('handoff-title').textContent = `${sideName(state.side)} player`;
+    if ($('scenario-header')) $('scenario-header').textContent = E.SCENARIOS[state.scenario].label;
+    const rulesTitle = $('rules-title');
+    const rulesSummary = $('rules-scenario-summary');
+    if (rulesTitle) rulesTitle.textContent = `${E.SCENARIOS[state.scenario].label}: how to play`;
+    if (rulesSummary) {
+      rulesSummary.replaceChildren();
+      rulesSummary.append(text('p', state.surfaceWarfare ? E.SCENARIOS[state.scenario].setupLabel : 'Legacy game: Terrans enter from the southern edge.'));
+      rulesSummary.append(text('p', E.SCENARIOS[state.scenario].victoryLabel));
+      if (state.surfaceWarfare) rulesSummary.append(text('p', 'Drops end the first Terran segment without attacks. For ranged fire, choose one or more weapons and one hex in their common range. Each affected unit faces the combined strength separately. Terrans cannot fire on friendly survivors. Humanoids can, with friendly fire. Each hex may be fired on once per ranged phase.'));
+    }
+    const view = currentView();
+    $('status').textContent = state.phase === 'finished' ? `${sideName(state.winner)} victory` :
+      `Turn ${state.turn} / ${E.SCENARIOS[state.scenario].turnLimit} · ${sideName(state.side)} ${state.phase}`;
+    const help = {
+      setup: 'Place every Humanoid counter before the Terrans enter.',
+      movement: 'Move selected units, then continue to combat.',
+      ranged: 'Resolve optional ranged attacks, then continue to close combat.',
+      combat: 'Resolve any optional attacks, then end the segment.',
+      finished: 'The operation is complete.',
+    };
+    $('phase-help').textContent = '';
+    $('phase-help').title = thinking ? 'Computer is taking its turn.' : help[state.phase];
+    $('board-help').textContent = '';
+    $('board-help').title = state.phase === 'setup' ? 'Select a counter in the command panel, then click a destination.' :
+      state.phase === 'movement' ? 'Green outlines show every reachable step for the selected unit. Click once to move automatically.' : 'Red outlines show hexes with eligible attacks. Click a hex to inspect it.';
+    $('next-phase').textContent = state.phase === 'setup' ? 'Finish setup' :
+      state.phase === 'movement' ? 'Finish movement' : state.phase === 'ranged' ? 'End ranged phase' : state.phase === 'combat' ? 'End segment' : 'Game complete';
+    $('next-phase').disabled = thinking || isComputerTurn() || state.phase === 'finished';
+    const phaseProgress = $('phase-progress');
+    if (phaseProgress) {
+      const phases = state.surfaceWarfare ? ['setup', 'movement', 'ranged', 'combat'] : ['setup', 'movement', 'combat'];
+      const index = phases.indexOf(state.phase);
+      phaseProgress.textContent = state.phase === 'finished' ? 'Complete' : `Phase ${index + 1}/${phases.length}`;
+    }
+    $('save').disabled = thinking;
+    $('combat-result').hidden = !state.log.length;
+    $('combat-result').textContent = state.log.at(-1) || '';
+    const engagements = renderBoard(view);
+    renderForceRoster(view);
+    if (hoveredHex) updateHexInspector(view, hoveredHex.q, hoveredHex.r);
+    else if (inspectedHex) updateHexInspector(view, inspectedHex.q, inspectedHex.r);
+    else if (selectedHex) updateHexInspector(view, selectedHex.q, selectedHex.r);
+    else {
+      const inspector = $('hex-inspector');
+      if (inspector) inspector.replaceChildren(text('h4', 'Hex inspection'), text('p', 'Hover over or select a hex.', 'muted small'));
+    }
+    const panel = $('panel');
+    panel.replaceChildren();
+    $('panel-title').textContent = state.phase === 'setup' ? 'Deployment' : state.phase === 'finished' ? 'Final result' :
+      state.phase === 'movement' ? 'Movement' : state.phase === 'ranged' ? 'Ranged weapons' : 'Close combat';
+    if (aiError) {
+      panel.append(text('p', `Computer turn failed: ${aiError}`, 'error'));
+      panel.append(button('Retry computer turn', () => { aiError = ''; scheduleComputer(); }));
+    } else if (thinking || isComputerTurn()) {
+      panel.append(text('p', 'The computer is planning its orders.', 'panel-intro'));
+    } else {
+      if (state.phase !== 'finished') unitDetails(panel, view);
+      if (state.phase === 'setup') renderSetup(panel, view);
+      else if (state.phase === 'movement') renderMovement(panel, view);
+      else if (state.phase === 'ranged') renderRanged(panel, view);
+      else if (state.phase === 'combat') renderCombat(panel, view);
+      else if (state.scenario === 'three') {
+        const { installations, casualties, occupied } = E.scenarioThreeObjectives(state);
+        panel.append(text('h3', `Winner: ${sideName(state.winner)}`, 'winner-result'));
+        const reason = casualties >= 25 ? 'Terran casualty limit reached.' :
+          !installations ? 'All critical installations destroyed.' :
+          occupied ? 'Humanoids still occupy city or spaceport hexes.' : 'All city and spaceport hexes clear.';
+        panel.append(text('p', reason, 'panel-intro'));
+        panel.append(text('p', `Turn ${state.turn} · Installations remaining: ${installations} · Terran casualties: ${casualties}/25`, 'muted small'));
+      } else {
+        panel.append(text('h3', `Winner: ${sideName(state.winner)}`, 'winner-result'));
+        const score = E.scoring(state);
+        const { terran, humanoid } = E.scoreDetails(state);
+        function addScore(side, categories) {
+          const card = text('section', '', `score-card ${side}`);
+          const heading = text('h4', `${sideName(side)}: `);
+          heading.append(text('strong', `${score[side]} points`));
+          const breakdown = text('dl', '', 'score-breakdown');
+          for (const [label, value] of Object.entries(categories)) {
+            const item = document.createElement('div');
+            item.append(text('dt', label), text('dd', String(value)));
+            breakdown.append(item);
+          }
+          card.append(heading, breakdown);
+          panel.append(card);
+        }
+        addScore('terran', { Warriors: terran.warriors, Workers: terran.workers, Installations: terran.installations });
+        addScore('humanoid', { 'Heavy damage': humanoid.heavyDamage, Casualties: humanoid.casualties, Installations: humanoid.installations });
+        panel.append(text('p', 'A tie favors the Humanoids.', 'muted small'));
+      }
+    }
+    const statusRow = $('unit-status-row');
+    if (statusRow) statusRow.hidden = isComputerTurn();
+    if (statusRow && !statusRow.hidden) {
+      statusRow.replaceChildren();
+      const own = view.units.filter(u => u.side === view.side);
+      const counts = new Map();
+      for (const u of own) {
+        const status = unitStatus(u);
+        counts.set(status.label, (counts.get(status.label) || 0) + 1);
+      }
+      let ready = counts.get('Ready') || 0;
+      if (state.phase === 'ranged') ready = own.filter(u => E.canFire(u, view.side)).length;
+      if (state.phase === 'combat') ready = engagements.reduce((sum, hex) => sum + hex.ready, 0);
+      const moved = counts.get('Moved') || 0;
+      const disabled = [...counts].filter(([label]) => ['Stunned', 'Heavy', 'Wounded', 'Killed'].includes(label)).reduce((sum, [, count]) => sum + count, 0);
+      statusRow.append(text('span', `${ready} ready`, 'status-token status-ready'));
+      statusRow.append(text('span', `${moved} moved`, 'status-token status-moved'));
+      statusRow.append(text('span', `${disabled} disabled`, 'status-token status-stunned'));
+      if (state.phase === 'movement' && !E.isDropPhase(view)) statusRow.append(button('Next available unit', () => selectMovementUnit(view, 1)));
+      if (state.phase === 'combat') {
+        statusRow.append(text('span', `${engagements.length} remaining engagement${engagements.length === 1 ? '' : 's'}`, 'status-token'));
+        const next = button('Next engagement', () => {
+          const contextHex = inspectedHex || selectedHex;
+          const index = engagements.findIndex(hex => hex.q === contextHex?.q && hex.r === contextHex?.r);
+          const hex = engagements[(index + 1) % engagements.length];
+          onHex(hex.q, hex.r);
+        });
+        next.disabled = !engagements.length;
+        statusRow.append(next);
+      }
+    }
+    const log = $('log'); log.replaceChildren();
+    for (const entry of state.log.slice(-30)) log.append(text('li', entry));
+    if (!state.log.length) log.append(text('li', 'No combat yet.'));
+  }
+  function scheduleComputer() {
+    if (!state || !isComputerTurn() || thinking || aiError || handoff) return;
+    thinking = true;
+    const scheduledEpoch = epoch;
+    render();
+    setTimeout(async () => {
+      if (scheduledEpoch !== epoch || !state) return;
+      try {
+        const side = state.side;
+        if (state.phase === 'setup') {
+          for (const action of AI.setup(E.playerView(state, side))) {
+            if (action.type === 'place') E.setupPlace(state, action.id, action.q, action.r);
+            else E.shelter(state, action.id, true);
+          }
+          E.finishSetup(state);
+        } else {
+          if (E.isDropPhase(state)) {
+            for (const order of AI.drops(E.playerView(state, side))) {
+              E.dropMiGroup(state, order.start, order.direction, order.squad);
+            }
+            E.finishMovement(state);
+          } else if (state.phase === 'movement') {
+            const own = E.playerView(state, side).units.filter(u => u.side === side && isMobile(u));
+            for (const u of own) {
+              for (const hex of AI.movement(E.playerView(state, side), u.id)) {
+                selected = u.id; selectedHex = { q: hex.q, r: hex.r }; activeSquad = u.squad || activeSquad;
+                E.move(state, u.id, hex.q, hex.r);
+                render();
+                await new Promise(resolve => setTimeout(resolve, 140));
+              }
+            }
+            E.finishMovement(state);
+            render();
+          }
+          if (state.phase === 'ranged') {
+            const view = E.playerView(state, side);
+            for (const weapon of view.units.filter(u => E.canFire(u, side))) {
+              if (state.phase === 'finished') break;
+              const current = E.playerView(state, side);
+              const shooter = current.units.find(u => u.id === weapon.id);
+              if (!shooter || !E.canFire(shooter, side)) continue;
+              const target = E.rangedTargets(current, [shooter]).find(hex => hex.groups.every(([u]) => u.side !== side));
+              if (!target) continue;
+              const ids = current.units.filter(u => E.canFire(u, side) && E.inWeaponRange(u, target)).map(u => u.id);
+              E.rangedAttack(state, ids, target, rollDie);
+              selected = shooter.id; selectedHex = { q: target.q, r: target.r };
+              render();
+              await new Promise(resolve => setTimeout(resolve, 650));
+            }
+            if (state.phase === 'ranged') E.finishRanged(state);
+          }
+          for (const group of state.phase === 'combat' ? AI.attacks(E.playerView(state, side)) : []) {
+            E.attack(state, group.attackers, group.defenders, Math.floor(Math.random() * 6) + 1);
+            if (state.phase === 'finished') break;
+            selectedHex = group.attackers[0] ? { q: state.units.find(u => u.id === group.attackers[0])?.q, r: state.units.find(u => u.id === group.attackers[0])?.r } : null;
+            render();
+            await new Promise(resolve => setTimeout(resolve, 650));
+          }
+          if (state.phase === 'combat') E.finishCombat(state);
+        }
+        selected = null; selectedHex = null;
+      } catch (error) {
+        aiError = error instanceof Error ? error.message : String(error);
+      }
+      thinking = false;
+      render();
+      scheduleComputer();
+    }, 40);
+  }
+  function validSave(value) {
+    if (value?.firedHexes !== undefined && (!Array.isArray(value.firedHexes) ||
+        value.firedHexes.some(key => typeof key !== 'string' || !/^(?:[0-9]|1[0-3]),(?:[0-9]|1[0-3])$/.test(key)))) return false;
+    if (!value || typeof value !== 'object' || value.version !== 1 || !['hotseat', 'pve'].includes(value.mode) ||
+        !['terran', 'humanoid'].includes(value.humanSide) || !['terran', 'humanoid'].includes(value.side) ||
+        !['setup', 'movement', 'ranged', 'combat', 'finished'].includes(value.phase) ||
+        !Number.isInteger(value.turn) || value.turn < 1 || value.turn > 12 ||
+        !Array.isArray(value.units) || typeof value.surfaceWarfare !== 'boolean' ||
+        !['one', 'three'].includes(value.scenario) || !Array.isArray(value.log) ||
+        value.log.some(entry => typeof entry !== 'string') || !value.turnStart || typeof value.turnStart !== 'object' || Array.isArray(value.turnStart) ||
+        (value.currentMove !== null && typeof value.currentMove !== 'string') ||
+        !(value.winner === null || ['terran', 'humanoid'].includes(value.winner))) return false;
+    if ((value.scenario === 'three' && !value.surfaceWarfare) ||
+        (value.phase === 'setup' && (value.side !== 'humanoid' || value.turn !== 1)) ||
+        (value.phase === 'finished') !== (value.winner !== null) ||
+        (value.currentMove !== null && value.phase !== 'movement')) return false;
+    const expected = { command: 1, marauder: 7, scout: 1, warrior: 12, worker: 6, fort: 6, decoy: 4, power: 2, comm: 3, water: 1 };
+    if (value.scenario === 'one') Object.assign(expected, { heavyBeam: 1, heavyMissile: 2 });
+    if (value.scenario === 'three') Object.assign(expected, { command: 6, marauder: 42, scout: 6, heavyBeam: 1, heavyMissile: 2 });
+    const ids = new Set();
+    for (const u of value.units) {
+      if (!u || !Object.hasOwn(expected, u.type) || --expected[u.type] < 0 ||
+          typeof u.id !== 'string' || ids.has(u.id) || u.side !== E.TYPES[u.type].side ||
+          !['alive', 'concealed', 'sheltered', 'shelterRevealed', 'stunned', 'moved', 'attacked', 'defended'].every(k => typeof u[k] === 'boolean') ||
+          ![null, 'heavy', 'wounded', 'killed'].includes(u.damage) || !Number.isInteger(u.spent) || u.spent < 0 ||
+          !((u.q === null && u.r === null) || (Number.isInteger(u.q) && u.q >= 0 && u.q < E.WIDTH &&
+          Number.isInteger(u.r) && u.r >= 0 && u.r < E.HEIGHT))) return false;
+      ids.add(u.id);
+    }
+    if (Object.values(expected).some(n => n !== 0) || value.units.length !== ids.size || (value.currentMove !== null && !ids.has(value.currentMove))) return false;
+    return Object.entries(value.turnStart).every(([id, pos]) => ids.has(id) && pos &&
+      Number.isInteger(pos.q) && pos.q >= 0 && pos.q < E.WIDTH && Number.isInteger(pos.r) && pos.r >= 0 && pos.r < E.HEIGHT);
+  }
+  function save() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'starship-troopers-save.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  async function load(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const loaded = JSON.parse(await file.text());
+      if (!validSave(loaded)) throw new Error('This is not a valid Scenario One save file.');
+      loaded.firedHexes ??= loaded.phase === 'ranged' ? [...new Set(loaded.units.filter(u => u.defended && u.q !== null).map(u => `${u.q},${u.r}`))] : [];
+      if (loaded.units.some(u => u.side === 'terran' && !u.squad)) E.assignTerranSquads(loaded.units);
+      E.checkScenarioOneEarlyEnd(loaded, true);
+      E.checkScenarioThreeVictory(loaded);
+      epoch++; state = loaded; selected = null; selectedHex = null; inspectedHex = null; hoveredHex = null; thinking = false; aiError = '';
+      dropStart = null; dropDirection = 0; dropSquad = null;
+      autoSelectNext = false;
+      attackSelection.clear(); defenseSelection.clear(); rangedHex = null;
+      groupSelection.clear(); groupDestination = null; boardView = null; previousBoardView = null;
+      handoff = state.mode === 'hotseat' && state.phase !== 'finished';
+      showError(''); render(); scheduleComputer();
+    } catch (error) {
+      if (state) showError(`Could not load save: ${error.message}`);
+      else alert(`Could not load save: ${error.message}`);
+    }
+  }
+  $('zoom-in')?.addEventListener('click', () => { zoomBoard(0.8); });
+  $('zoom-out')?.addEventListener('click', () => { zoomBoard(1.25); });
+  $('fit-battlefield')?.addEventListener('click', () => {
+    if (boardView) previousBoardView = { ...boardView };
+    fitBoardView();
+    setBoardView(boardView);
+  });
+  $('center-selected')?.addEventListener('click', () => {
+    const unit = currentView().units.find(u => u.id === selected);
+    if (!unit || unit.q === null) { showError('Select a unit on the battlefield to center it.'); return; }
+    if (!boardView) fitBoardView();
+    previousBoardView = { ...boardView };
+    const c = center(unit.q, unit.r);
+    setBoardView({ ...boardView, x: c.x - boardView.width / 2, y: c.y - boardView.height / 2 });
+  });
+  $('return-view')?.addEventListener('click', () => {
+    if (!previousBoardView) { fitBoardView(); return; }
+    const restore = { ...previousBoardView };
+    previousBoardView = boardView ? { ...boardView } : null;
+    setBoardView(restore);
+  });
+  $('board')?.addEventListener('wheel', event => {
+    if (!state) return;
+    event.preventDefault();
+    zoomBoard(event.deltaY < 0 ? 0.85 : 1.15, { x: event.clientX, y: event.clientY });
+  }, { passive: false });
+  for (const id of ['overlay-ready', 'overlay-objectives', 'overlay-squads', 'overlay-damage']) {
+    $(id)?.addEventListener('change', () => render());
+  }
+  $('hotseat').addEventListener('click', () => start('hotseat', 'terran'));
+  $('pve-terran').addEventListener('click', () => start('pve', 'terran'));
+  $('pve-humanoid').addEventListener('click', () => start('pve', 'humanoid'));
+  $('next-phase').addEventListener('click', () => perform(nextPhase));
+  $('undo-move').addEventListener('click', () => {
+    if (selected) perform(() => E.undoMove(state, selected));
+  });
+  $('next-unit').addEventListener('click', () => selectMovementUnit(currentView(), 1));
+  $('continue').addEventListener('click', () => { handoff = false; render(); scheduleComputer(); });
+  $('save').addEventListener('click', save);
+  $('rules-open').addEventListener('click', () => $('rules-dialog').showModal());
+  $('load-start').addEventListener('change', load);
+  $('load-game').addEventListener('change', load);
+  $('new-game').addEventListener('click', () => {
+    if (confirm('Leave this game? Unsaved progress will be lost.')) {
+      epoch++; state = null; handoff = false; thinking = false; aiError = ''; showError(''); render();
+    }
+  });
+  document.addEventListener('contextmenu', event => {
+    if (!state || !event.target.closest('#board, #panel')) return;
+    event.preventDefault();
+    selected = null;
+    selectedHex = null; inspectedHex = null;
+    attackSelection.clear();
+    defenseSelection.clear();
+    rangedHex = null;
+    groupSelection.clear(); groupDestination = null;
+    render();
+  });
+  document.addEventListener('keydown', event => {
+    if (!state || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest('input, textarea, select, button, dialog')) return;
+    const key = event.key.toLowerCase();
+    if (key === 'escape') {
+      dropStart = null;
+      selected = null; selectedHex = null; inspectedHex = null; attackSelection.clear(); defenseSelection.clear(); rangedHex = null;
+      groupSelection.clear(); groupDestination = null; render();
+    } else if (E.isDropPhase(state) && [' ', 's', 'u'].includes(key)) {
+      return;
+    } else if (state.phase === 'movement' && key === ' ') {
+      event.preventDefault();
+      selectMovementUnit(currentView(), event.shiftKey ? -1 : 1);
+    } else if (state.phase === 'movement' && key === 's') {
+      holdPosition();
+    } else if (state.phase === 'movement' && key === 'u') {
+      if (selected) perform(() => E.undoMove(state, selected));
+    } else if (key === 'f') {
+      const unit = currentView().units.find(u => u.id === selected);
+      if (unit?.q !== null) { selectedHex = { q: unit.q, r: unit.r }; render(); }
+    } else if (/^[1-6]$/.test(key) && document.querySelector('.squad-tab') && !isComputerTurn() && !handoff) {
+      const squad = String.fromCharCode(64 + Number(key));
+      if (state.units.some(u => u.side === state.side && u.squad === squad)) {
+        activeSquad = squad;
+        render();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
